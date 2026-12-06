@@ -315,9 +315,9 @@ export default function AdminApplicationDetailModal({
                     Skills
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {talent.skills?.map((skill) => (
+                    {talent.skills?.map((skill, idx) => (
                       <div
-                        key={skill.name + Math.random()}
+                        key={`${skill.name}-${idx}`}
                         className="group relative rounded-xl border border-blue-100 bg-blue-50/50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-all cursor-default"
                       >
                         {skill.name}
@@ -334,9 +334,9 @@ export default function AdminApplicationDetailModal({
                     Languages
                   </h3>
                   <div className="space-y-3">
-                    {talent.languages?.map((lang) => (
+                    {talent.languages?.map((lang, idx) => (
                       <div
-                        key={lang.name + Math.random()}
+                        key={`${lang.name}-${idx}`}
                         className="flex items-center justify-between"
                       >
                         <span className="text-sm text-[#25324B]">

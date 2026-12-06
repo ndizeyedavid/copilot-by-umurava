@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-function decodeJwtPayload(token: string): any | null {
+interface JwtPayload {
+  role?: string;
+}
+
+function decodeJwtPayload(token: string): JwtPayload | null {
   try {
     const parts = token.split(".");
     if (parts.length < 2) return null;
@@ -11,7 +15,7 @@ function decodeJwtPayload(token: string): any | null {
       .padEnd(Math.ceil(parts[1].length / 4) * 4, "=");
 
     const json = atob(payload);
-    return JSON.parse(json);
+    return JSON.parse(json) as JwtPayload;
   } catch {
     return null;
   }

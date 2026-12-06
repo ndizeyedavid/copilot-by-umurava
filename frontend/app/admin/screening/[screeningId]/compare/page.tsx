@@ -14,9 +14,9 @@ type BackendTalent = {
   location: string;
   skills?: { name: string; level?: string; yearsOfExperience?: number }[];
   languages?: { name: string; proficiency?: string }[];
-  experience?: any[];
-  education?: any[];
-  projects?: any[];
+  experience?: unknown[];
+  education?: unknown[];
+  projects?: unknown[];
   availability?: { status?: string; type?: string };
   userId?: {
     firstName?: string;
@@ -60,7 +60,7 @@ function langList(t: BackendTalent | undefined) {
   return raw.map((l) => String(l?.name ?? "")).filter(Boolean);
 }
 
-function countArr(v: any) {
+function countArr(v: unknown) {
   return Array.isArray(v) ? v.length : 0;
 }
 

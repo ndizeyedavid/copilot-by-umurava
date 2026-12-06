@@ -56,7 +56,7 @@ export function exportTalentsToExcel(
   ]);
 
   // Build worksheet manually for full styling control
-  const ws: any = {};
+  const ws: XLSX.WorkSheet = {};
   const range = {
     s: { r: 0, c: 0 },
     e: { r: data.length + 3, c: headers.length - 1 },
@@ -285,7 +285,7 @@ export function exportTalentsToPDF(
       doc.setFontSize(8);
       doc.setTextColor(124, 132, 147);
       doc.text(
-        `Umurava Talent Pool - Page ${data.pageNumber} of ${(doc as any).internal.getNumberOfPages()}`,
+        `Umurava Talent Pool - Page ${data.pageNumber} of ${doc.getNumberOfPages()}`,
         14,
         doc.internal.pageSize.height - 10,
       );

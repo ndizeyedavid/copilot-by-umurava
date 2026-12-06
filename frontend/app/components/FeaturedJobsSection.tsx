@@ -47,13 +47,13 @@ export default function FeaturedJobsSection() {
           <h2 className="text-4xl font-bold text-[#25324B]">
             Active <span className="text-[#286ef0]">Job Postings</span>
           </h2>
-          <a
+          <Link
             href="/admin/jobs"
             className="flex items-center gap-2 text-sm font-medium text-[#4F46E5] hover:text-[#4338CA]"
           >
             Manage all jobs
             <ArrowRight className="w-4 h-4" />
-          </a>
+          </Link>
         </div>
 
         {/* Jobs Grid */}
@@ -78,7 +78,7 @@ export default function FeaturedJobsSection() {
             </div>
           ) : (
             featuredJobs.map((job) => (
-              <a
+              <Link
                 key={job._id}
                 href={`/admin/jobs?jobId=${encodeURIComponent(job._id)}`}
                 className="p-6 border border-gray-100 hover:border-[#286ef0] hover:shadow-md transition-all cursor-pointer"
@@ -123,7 +123,7 @@ export default function FeaturedJobsSection() {
                     </span>
                   ))}
                 </div>
-              </a>
+              </Link>
             ))
           )}
         </div>

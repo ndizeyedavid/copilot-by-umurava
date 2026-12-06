@@ -84,11 +84,11 @@ type UmuravaTalent = {
   location?: string;
   skills?: Array<{ name: string; level: string; yearsOfExperience: number }>;
   languages?: Array<{ name?: string; proficiency?: string }>;
-  experience?: Array<any>;
-  education?: Array<any>;
-  certifications?: Array<any>;
-  projects?: Array<any>;
-  availability?: any;
+  experience?: Array<unknown>;
+  education?: Array<unknown>;
+  certifications?: Array<unknown>;
+  projects?: Array<unknown>;
+  availability?: { status?: string; type?: string };
   socialLinks?: string[];
 };
 
@@ -335,11 +335,9 @@ export default function AdminJobScreeningPage({
     }
   }, [step, isProcessing]);
 
-  useEffect(() => {
-    if (step === "processing" && !isProcessing) {
-      setStep(initialJobId ? "select_source" : "history");
-    }
-  }, [step, isProcessing, initialJobId]);
+  if (step === "processing" && !isProcessing) {
+    setStep(initialJobId ? "select_source" : "history");
+  }
 
   return (
     <div className="space-y-6">

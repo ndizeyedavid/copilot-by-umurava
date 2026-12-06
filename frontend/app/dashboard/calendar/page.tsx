@@ -26,6 +26,19 @@ import {
 
 import "./calendar.css";
 
+type BackendJob = {
+  _id: string;
+  title: string;
+  createdAt: string;
+  deadline: string;
+};
+
+type BackendApplication = {
+  _id: string;
+  createdAt: string;
+  jobId?: { title?: string };
+};
+
 interface JobEvent {
   id: string;
   title: string;
@@ -58,7 +71,7 @@ export default function CalendarPage() {
     queryKey: ["jobs"],
     queryFn: async () => {
       const res = await api.get("/jobs/");
-      return res.data?.jobs ?? [];
+      return (res.data?.jobs ?? []) as BackendJob[];
     },
   });
 
@@ -67,7 +80,7 @@ export default function CalendarPage() {
     queryKey: ["applications", user?._id],
     queryFn: async () => {
       if (!user?._id) return [];
-      // @ts-ignore
+      // @ts-expect-error talentProfileId is not declared on the auth user type
       let talentId = user.talentProfileId;
       if (!talentId) {
         const talentRes = await api.get("/talents/me");
@@ -77,7 +90,7 @@ export default function CalendarPage() {
       if (!talentId) return [];
 
       const res = await api.get(`/applications/talent/${talentId}`);
-      return res.data?.applications ?? [];
+      return (res.data?.applications ?? []) as BackendApplication[];
     },
     enabled: !!user?._id,
   });
@@ -88,7 +101,7 @@ export default function CalendarPage() {
     const applications = applicationsQuery.data ?? [];
 
     // 1. Job Postings (from Jobs)
-    jobs.forEach((job: any) => {
+    jobs.forEach((job: BackendJob) => {
       events.push({
         id: `posted-${job._id}`,
         title: `New Posting: ${job.title}`,
@@ -112,7 +125,7 @@ export default function CalendarPage() {
     });
 
     // 3. User Applications (as "Applied")
-    applications.forEach((app: any) => {
+    applications.forEach((app: BackendApplication) => {
       events.push({
         id: `applied-${app._id}`,
         title: `Applied: ${app.jobId?.title || "Job"}`,
@@ -227,7 +240,7 @@ export default function CalendarPage() {
 
               <div className="react-calendar-wrapper">
                 <Calendar
-                  // @ts-ignore
+                  // @ts-expect-error react-calendar onChange signature differs from Date setter
                   onChange={setSelectedDate}
                   value={selectedDate}
                   tileContent={tileContent}

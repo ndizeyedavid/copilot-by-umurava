@@ -106,7 +106,7 @@ export default function ContractEmailStep({
   const generateContractPDF = (candidate: ContractWithEmail) => {
     const doc = new jsPDF();
     const logoUrl = "/images/logo/logo.png";
-    const primaryColor = [40, 110, 240]; // #286ef0
+    const primaryColor: [number, number, number] = [40, 110, 240]; // #286ef0
 
     // Header with logo placeholder
     doc.setFontSize(24);
@@ -140,7 +140,6 @@ export default function ContractEmailStep({
       ],
       theme: "grid",
       headStyles: {
-        // @ts-ignore
         fillColor: primaryColor,
         textColor: 255,
         fontSize: 12,
@@ -157,7 +156,9 @@ export default function ContractEmailStep({
     });
 
     // Contract content
-    const finalY = (doc as any).lastAutoTable?.finalY || 75;
+    const finalY =
+      (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable
+        ?.finalY || 75;
     doc.setFontSize(12);
     doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
     doc.text("Contract Terms", 20, finalY + 15);

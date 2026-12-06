@@ -136,7 +136,7 @@ export default function WeightsStep({
       }
 
       const ratio = remaining / currentOthers;
-      let newWeights: Weights = { ...weights, [changedKey]: clampedValue };
+      const newWeights: Weights = { ...weights, [changedKey]: clampedValue };
 
       let distributedTotal = 0;
       otherKeys.forEach((k, idx) => {

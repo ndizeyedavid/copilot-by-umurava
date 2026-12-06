@@ -9,6 +9,7 @@ import { Job } from "@/app/dashboard/jobs/components/JobCard";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import toast from "react-hot-toast";
+import type { ApiError } from "@/lib/api/errors";
 
 type RecommendedJob = Job & {
   daysLeft: number;
@@ -34,7 +35,7 @@ export default function JobRecommendations({ jobs }: { jobs: RecommendedJob[] })
       queryClient.invalidateQueries({ queryKey: ["applications"] });
       setIsModalOpen(false);
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(
         error?.response?.data?.message || "Failed to submit application",
       );

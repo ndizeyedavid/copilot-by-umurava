@@ -8,6 +8,7 @@ import JobDetailsModal from "./components/JobDetailsModal";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import toast from "react-hot-toast";
+import type { ApiError } from "@/lib/api/errors";
 
 type BackendJob = {
   _id: string;
@@ -78,7 +79,7 @@ export default function JobsPage() {
       queryClient.invalidateQueries({ queryKey: ["applications", talentId] });
       setIsModalOpen(false);
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(
         error?.response?.data?.message || "Failed to submit application",
       );
@@ -101,7 +102,7 @@ export default function JobsPage() {
         title: j.title,
         company: "Umurava",
         location: j.locationType === "remote" ? "Remote" : "Rwanda",
-        type: (j.jobType.charAt(0).toUpperCase() + j.jobType.slice(1)) as any,
+        type: (j.jobType.charAt(0).toUpperCase() + j.jobType.slice(1)) as Job["type"],
         salary: salaryStr,
         postedAt: new Date(j.createdAt).toLocaleDateString(),
         description: j.description,

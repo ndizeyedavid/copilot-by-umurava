@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Copilot by Umurava — System, Workflow & AI Integration</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 15mm 15mm 15mm;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.55;
+    color: #2b3445;
+  }
+
+  h1, h2, h3, h4 { color: #25324b; margin: 0; line-height: 1.25; }
+
+  h2 {
+    font-size: 16pt;
+    margin: 0 0 4mm 0;
+    padding-bottom: 2.2mm;
+    border-bottom: 2px solid #286ef0;
+    letter-spacing: -0.2px;
+    page-break-after: avoid;
+  }
+
+  h3, h4 { page-break-after: avoid; }
+
+  h2.flow-head { margin-top: 9mm; }
+
+  h2 .num {
+    color: #286ef0;
+    font-weight: 800;
+    margin-right: 2.5mm;
+  }
+
+  h3 {
+    font-size: 11pt;
+    margin: 6mm 0 2mm 0;
+  }
+
+  h4 {
+    font-size: 9.8pt;
+    margin: 4mm 0 1.5mm 0;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #286ef0;
+  }
+
+  p { margin: 0 0 2.6mm 0; }
+
+  ul, ol { margin: 0 0 3mm 0; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+
+  section { page-break-inside: auto; }
+  .keep { page-break-inside: avoid; }
+  .newpage { page-break-before: always; }
+
+  code, .mono {
+    font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+    font-size: 8.4pt;
+    background: #eef2f9;
+    color: #1e3a8a;
+    padding: 0.4mm 1.2mm;
+    border-radius: 2px;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    height: 255mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+  }
+
+  .brandbar {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    padding-bottom: 4mm;
+    border-bottom: 1px solid #dfe5ef;
+  }
+
+  .mark {
+    width: 9mm; height: 9mm;
+    background: #286ef0;
+    border-radius: 2mm;
+    color: #fff;
+    font-weight: 800;
+    font-size: 11pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .brandname { font-weight: 700; color: #25324b; font-size: 11pt; letter-spacing: -0.2px; }
+  .brandsub { font-size: 8pt; color: #7c8493; letter-spacing: 0.3px; }
+
+  .cover-mid { padding-top: 18mm; }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #286ef0;
+    background: #e8f0fe;
+    padding: 1.6mm 3mm;
+    border-radius: 20px;
+    margin-bottom: 6mm;
+  }
+
+  .cover h1 {
+    font-size: 30pt;
+    line-height: 1.12;
+    letter-spacing: -0.8px;
+    margin-bottom: 5mm;
+  }
+
+  .cover .lede {
+    font-size: 11.5pt;
+    color: #55607a;
+    max-width: 135mm;
+    line-height: 1.5;
+  }
+
+  .rule { height: 3px; width: 26mm; background: #286ef0; margin: 8mm 0; border-radius: 2px; }
+
+  .cover-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+    border-top: 1px solid #dfe5ef;
+    padding-top: 5mm;
+    font-size: 8.4pt;
+  }
+
+  .cover-meta dt { color: #7c8493; text-transform: uppercase; letter-spacing: 0.6px; font-size: 7.2pt; margin-bottom: 1mm; }
+  .cover-meta dd { margin: 0; color: #25324b; font-weight: 600; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    background: #f4f7fd;
+    border-left: 3px solid #286ef0;
+    padding: 3mm 4mm;
+    margin: 3mm 0 4mm 0;
+    border-radius: 0 2mm 2mm 0;
+    page-break-inside: avoid;
+  }
+
+  .callout p:last-child { margin-bottom: 0; }
+
+  .callout .label {
+    font-size: 7.4pt;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #286ef0;
+    display: block;
+    margin-bottom: 1mm;
+  }
+
+  .note {
+    background: #fffaf0;
+    border-left: 3px solid #d99b2b;
+    padding: 2.6mm 4mm;
+    margin: 3mm 0;
+    font-size: 8.8pt;
+    border-radius: 0 2mm 2mm 0;
+    page-break-inside: avoid;
+  }
+
+  /* ---------- Tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2mm 0 4mm 0;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+
+  th {
+    background: #25324b;
+    color: #fff;
+    text-align: left;
+    padding: 2mm 2.4mm;
+    font-weight: 600;
+    font-size: 8pt;
+    letter-spacing: 0.2px;
+  }
+
+  td {
+    padding: 1.9mm 2.4mm;
+    border-bottom: 1px solid #e4e9f2;
+    vertical-align: top;
+  }
+
+  tbody tr:nth-child(even) { background: #f8fafd; }
+
+  td:first-child, th:first-child { border-radius: 0; }
+
+  table.compact td, table.compact th { padding: 1.5mm 2mm; font-size: 8.2pt; }
+
+  .tag {
+    display: inline-block;
+    font-size: 7.2pt;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    padding: 0.6mm 1.8mm;
+    border-radius: 3px;
+    background: #e8f0fe;
+    color: #1a4fb3;
+    white-space: nowrap;
+  }
+
+  .tag.grey { background: #eef1f6; color: #55607a; }
+  .tag.green { background: #e7f6ec; color: #1f7a44; }
+  .tag.amber { background: #fdf3e2; color: #9a6610; }
+
+  /* ---------- Flow diagrams ---------- */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 1.6mm;
+    margin: 3mm 0 4mm 0;
+    page-break-inside: avoid;
+  }
+
+  .flow .node {
+    flex: 1;
+    border: 1px solid #d4dceb;
+    border-top: 3px solid #286ef0;
+    border-radius: 1.5mm;
+    padding: 2.4mm 2mm;
+    text-align: center;
+    background: #fff;
+  }
+
+  .flow .node .t { font-weight: 700; font-size: 8.2pt; color: #25324b; display: block; }
+  .flow .node .d { font-size: 7.2pt; color: #7c8493; display: block; margin-top: 0.8mm; line-height: 1.3; }
+
+  .flow .arrow {
+    align-self: center;
+    color: #9aa6bd;
+    font-size: 11pt;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+
+  .flow.vert { flex-direction: column; }
+  .flow.vert .arrow { align-self: center; transform: rotate(90deg); }
+
+  .node.accent { border-top-color: #7c3aed; }
+
+  /* ---------- Pipeline stepper ---------- */
+  .stepper {
+    display: flex;
+    border: 1px solid #dbe3f0;
+    border-radius: 2mm;
+    overflow: hidden;
+    margin: 3mm 0 4mm 0;
+    page-break-inside: avoid;
+  }
+
+  .stepper .step {
+    flex: 1;
+    padding: 2.6mm 2mm;
+    text-align: center;
+    border-right: 1px solid #e7ecf6;
+    background: #fbfcfe;
+  }
+
+  .stepper .step:last-child { border-right: none; }
+
+  .stepper .step .n {
+    display: block;
+    width: 5mm; height: 5mm;
+    line-height: 5mm;
+    border-radius: 50%;
+    background: #286ef0;
+    color: #fff;
+    font-size: 7.4pt;
+    font-weight: 700;
+    margin: 0 auto 1.4mm auto;
+  }
+
+  .stepper .step .l { font-size: 7.4pt; font-weight: 600; color: #25324b; line-height: 1.25; display: block; }
+
+  /* ---------- Two column ---------- */
+  .cols { display: flex; gap: 5mm; }
+  .cols > div { flex: 1; }
+
+  .card {
+    border: 1px solid #e0e6f1;
+    border-radius: 2mm;
+    padding: 3mm 3.5mm;
+    background: #fff;
+  }
+
+  .card h4 { margin-top: 0; }
+
+  .kpi {
+    display: flex;
+    gap: 3mm;
+    margin: 3mm 0 4mm 0;
+    page-break-inside: avoid;
+  }
+
+  .kpi div {
+    flex: 1;
+    border: 1px solid #e0e6f1;
+    border-radius: 2mm;
+    padding: 3mm;
+    background: #fbfcfe;
+  }
+
+  .kpi .k { font-size: 14pt; font-weight: 800; color: #286ef0; display: block; line-height: 1.1; }
+  .kpi .v { font-size: 7.6pt; color: #7c8493; display: block; margin-top: 1mm; }
+
+  pre {
+    background: #f4f7fd;
+    border: 1px solid #e2e9f5;
+    border-radius: 1.5mm;
+    padding: 3mm 3.5mm;
+    font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+    font-size: 7.6pt;
+    line-height: 1.45;
+    color: #33405a;
+    white-space: pre-wrap;
+    margin: 2mm 0 3.5mm 0;
+    page-break-inside: avoid;
+  }
+
+  pre .c { color: #7c8493; }
+
+  .footer-note {
+    margin-top: 6mm;
+    padding-top: 3mm;
+    border-top: 1px solid #e4e9f2;
+    font-size: 7.6pt;
+    color: #8b95a8;
+  }
+
+  .two-col-list { columns: 2; column-gap: 8mm; }
+  .two-col-list li { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============================= COVER ============================= -->
+<div class="cover">
+  <div class="brandbar">
+    <div class="mark">U</div>
+    <div>
+      <div class="brandname">Copilot by Umurava</div>
+      <div class="brandsub">AI RECRUITMENT PLATFORM</div>
+    </div>
+  </div>
+
+  <div class="cover-mid">
+    <span class="eyebrow">Technical Documentation</span>
+    <h1>System Architecture,<br />Hiring Workflow &amp;<br />AI Integration</h1>
+    <div class="rule"></div>
+    <p class="lede">
+      How Copilot by Umurava turns a job description, a candidate pool and a set of
+      hiring weights into a ranked, explained and defensible shortlist — and how the
+      large-language-model layer is wired into that process.
+    </p>
+  </div>
+
+  <div>
+    <dl class="cover-meta">
+      <div><dt>System</dt><dd>Recruitment &amp; candidate screening</dd></div>
+      <div><dt>Stack</dt><dd>Next.js · Express · MongoDB</dd></div>
+      <div><dt>AI layer</dt><dd>Gemini (Gemma) + Groq</dd></div>
+      <div><dt>Document</dt><dd>v1.0</dd></div>
+      <div><dt>Scope</dt><dd>Architecture, workflow, AI design</dd></div>
+      <div><dt>Audience</dt><dd>Engineering, product, HR ops</dd></div>
+    </dl>
+  </div>
+</div>
+
+<!-- ============================= 1. SUMMARY ============================= -->
+<section>
+  <h2><span class="num">1</span>Executive summary</h2>
+
+  <p>
+    Copilot by Umurava is a two-sided recruitment platform. Hiring teams use an
+    <strong>admin dashboard</strong> to publish jobs, screen candidates with AI, and move
+    shortlisted people through interviews and contracts. Candidates use a
+    <strong>talent dashboard</strong> to build a structured profile, apply to jobs and track
+    their application status.
+  </p>
+
+  <p>
+    The distinguishing design decision is that AI is not a black-box "yes/no" filter. Every
+    screening run produces a <strong>rank</strong>, a <strong>0–100 match score</strong>, a
+    <strong>confidence level</strong>, structured <strong>strengths</strong> and
+    <strong>gaps</strong>, a one-sentence <strong>reasoning</strong> line, and a
+    <strong>recommendation</strong> band. A recruiter can audit why candidate A outranks
+    candidate B, then make the hiring decision themselves. The AI narrows and explains;
+    the human decides.
+  </p>
+
+  <div class="kpi">
+    <div><span class="k">2</span><span class="v">AI providers with automatic fallback</span></div>
+    <div><span class="k">2-stage</span><span class="v">screening pipeline (score, then rank)</span></div>
+    <div><span class="k">3</span><span class="v">candidate sources: applicants, CSV/Excel, talent pool</span></div>
+    <div><span class="k">7</span><span class="v">pipeline stages from results to signed contract</span></div>
+  </div>
+
+  <div class="callout">
+    <span class="label">What this document covers</span>
+    <p>
+      Section 2–3: what the system is and how it is assembled. Section 4: the data model.
+      Section 5: the end-to-end hiring workflow. Section 6: the AI integration in depth —
+      prompts, orchestration, fallbacks and configuration. Section 7–8: request-level
+      walkthroughs and the API surface. Section 9–10: safeguards and honest limitations.
+    </p>
+  </div>
+</section>
+
+<!-- ============================= 2. AT A GLANCE ============================= -->
+<section class="newpage">
+  <h2><span class="num">2</span>The system at a glance</h2>
+
+  <p>
+    The product splits cleanly into two experiences built on one data model and one API.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th style="width:22%">Experience</th><th style="width:39%">Primary user</th><th>Core capability</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Admin dashboard</strong><br /><span class="tag grey">/admin</span></td>
+        <td>HR admin / recruiter</td>
+        <td>Create and manage jobs, configure screening weights, run AI screening across three candidate sources, compare candidates, and drive the interview-to-contract pipeline.</td>
+      </tr>
+      <tr>
+        <td><strong>Talent dashboard</strong><br /><span class="tag grey">/dashboard</span></td>
+        <td>Candidate / talent</td>
+        <td>Build a structured profile (skills, experience, education, projects, languages), browse jobs, apply, and track application status in real time.</td>
+      </tr>
+      <tr>
+        <td><strong>Public site</strong><br /><span class="tag grey">/</span></td>
+        <td>Visitor</td>
+        <td>Landing page, help, guide, privacy and terms — oriented toward HR admins adopting the platform.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Technology stack</h3>
+
+  <div class="cols">
+    <div class="card">
+      <h4>Frontend</h4>
+      <ul>
+        <li>Next.js (App Router) + React + TypeScript</li>
+        <li>Tailwind CSS, shadcn/Base UI components</li>
+        <li>Redux Toolkit for auth/session state</li>
+        <li>React Query for server state, caching and polling</li>
+        <li>React Hook Form for job and profile forms</li>
+        <li>Tiptap rich-text editor for job descriptions</li>
+        <li>Recharts for dashboard analytics</li>
+        <li>jsPDF for client-side contract PDFs</li>
+        <li>UploadThing for résumé and avatar storage</li>
+        <li>react-joyride for guided onboarding tours</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Backend</h4>
+      <ul>
+        <li>Node.js + Express 5 + TypeScript</li>
+        <li>MongoDB with Mongoose models</li>
+        <li>Google OAuth 2.0 + JWT auth middleware</li>
+        <li><code>@google/genai</code> — Gemini / Gemma</li>
+        <li><code>groq-sdk</code> — Llama-family fallback</li>
+        <li>pdf-parse for résumé text extraction</li>
+        <li>csv-parser and xlsx for applicant imports</li>
+        <li>Multer for spreadsheet upload handling</li>
+        <li>Nodemailer + SMTP for transactional email</li>
+        <li>Swagger UI for generated API docs</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Roles and access</h3>
+  <p>
+    Users are authored through Google OAuth (with JWT issued on success) and carry a
+    <code>role</code> of <code>admin</code> or <code>talent</code>. Screening, external-import,
+    email and job-management routes sit behind auth middleware, and admin-only operations
+    require the admin role; job listings and public pages remain readable without a session.
+    The frontend attaches the access token as a
+    <code>Authorization: Bearer &lt;token&gt;</code> header on every API call, and route
+    protection is enforced in middleware rather than by hiding UI alone.
+  </p>
+</section>
+
+<!-- ============================= 3. ARCHITECTURE ============================= -->
+<section class="newpage">
+  <h2><span class="num">3</span>Architecture</h2>
+
+  <p>
+    The system is a conventional three-tier web application with a set of external service
+    integrations clustered around the AI screening function.
+  </p>
+
+  <div class="flow">
+    <div class="node">
+      <span class="t">Browser</span>
+      <span class="d">Next.js app router<br />Redux + React Query</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <span class="t">REST API</span>
+      <span class="d">Express routers<br />auth middleware</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <span class="t">Controllers</span>
+      <span class="d">HTTP validation<br />orchestration</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <span class="t">Services</span>
+      <span class="d">AI, parsing,<br />email</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node">
+      <span class="t">Mongoose</span>
+      <span class="d">MongoDB<br />collections</span>
+    </div>
+  </div>
+
+  <h3>Layers</h3>
+
+  <table>
+    <thead>
+      <tr><th style="width:24%">Layer</th><th style="width:30%">Location</th><th>Responsibility</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Presentation</td>
+        <td><code>frontend/app</code>, <code>frontend/app/components</code></td>
+        <td>Route-level pages, the screening wizard, results/pipeline steps, dashboards, and the API client wrapper.</td>
+      </tr>
+      <tr>
+        <td>Routing / transport</td>
+        <td><code>backend/src/routers</code>, <code>backend/src/server.ts</code></td>
+        <td>Mounts feature routers under a single API prefix; Swagger generation; CORS, Helmet, JSON body limits.</td>
+      </tr>
+      <tr>
+        <td>Controllers</td>
+        <td><code>backend/src/controllers</code></td>
+        <td>Request validation, ownership checks, database reads/writes, and calls into the screening services.</td>
+      </tr>
+      <tr>
+        <td>Domain services</td>
+        <td><code>backend/src/services</code></td>
+        <td>AI prompt construction and model calls, résumé parsing, spreadsheet parsing, e-mail delivery, auth logic.</td>
+      </tr>
+      <tr>
+        <td>Persistence</td>
+        <td><code>backend/src/models</code></td>
+        <td>Mongoose schemas for users, talents, jobs, applications, screenings, external screenings and sessions.</td>
+      </tr>
+      <tr>
+        <td>Configuration</td>
+        <td><code>backend/src/config</code></td>
+        <td>Environment loading, database connection, AI client initialisation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>External services</h3>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:20%">Service</th><th style="width:26%">Used for</th><th>Failure behaviour</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Google Gemini</strong></td>
+        <td>Primary model for scoring, ranking and résumé structuring.</td>
+        <td>Retried with exponential backoff on 429/500/timeouts; on continued failure the request is retried on Groq.</td>
+      </tr>
+      <tr>
+        <td><strong>Groq</strong></td>
+        <td>Fallback model, and an explicitly selectable screening provider.</td>
+        <td>If Groq also fails, the pipeline degrades gracefully: per-candidate fallbacks and score-based ranking instead of an outright error.</td>
+      </tr>
+      <tr>
+        <td><strong>Google OAuth</strong></td>
+        <td>Sign-in and account linking.</td>
+        <td>Login is blocked; existing JWT sessions for other routes are unaffected until expiry.</td>
+      </tr>
+      <tr>
+        <td><strong>UploadThing</strong></td>
+        <td>Storing résumés, avatars and attachments.</td>
+        <td>Upload fails to the user; previously stored files remain viewable.</td>
+      </tr>
+      <tr>
+        <td><strong>SMTP (Nodemailer)</strong></td>
+        <td>Interview invitations, contract delivery, application confirmations.</td>
+        <td>Per-recipient error collection — a failed send is reported without aborting the batch.</td>
+      </tr>
+      <tr>
+        <td><strong>MongoDB</strong></td>
+        <td>All application state.</td>
+        <td>API returns 5xx; the screening record is not marked complete.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Deployment shape:</strong> the Next.js frontend and the Express API are deployed
+    separately (Vercel and Render in the reference setup) and share a MongoDB Atlas database.
+    Because screening calls can run for tens of seconds, the external-screening path is
+    intentionally asynchronous: the API returns <code>202 Accepted</code> with a screening id
+    and the client polls for progress.
+  </div>
+
+  <h3>Repository layout</h3>
+
+<pre>copilot-by-umurava/
+├── frontend/
+│   ├── app/                    <span class="c"># routes: /, /admin/*, /dashboard/*</span>
+│   ├── app/components/         <span class="c"># landing sections, admin wizard, screening steps, dashboard UI</span>
+│   ├── lib/api/client.ts       <span class="c"># axios instance + auth header injection</span>
+│   ├── lib/store/              <span class="c"># Redux auth slice and store</span>
+│   └── middleware.ts           <span class="c"># route protection</span>
+└── backend/
+    ├── src/routers/            <span class="c"># jobs, talents, screening, applications, auth, email…</span>
+    ├── src/controllers/        <span class="c"># request handlers incl. screening orchestration</span>
+    ├── src/services/           <span class="c"># gemini.service, external-screening/*, email.service</span>
+    ├── src/models/             <span class="c"># Mongoose schemas</span>
+    └── src/config/             <span class="c"># env.ts, dbConnect.ts</span></pre>
+</section>
+
+<!-- ============================= 4. DATA MODEL ============================= -->
+<section>
+  <h2 class="flow-head"><span class="num">4</span>Data model</h2>
+
+  <p>
+    Seven collections carry the system. The screening records are the centre of gravity:
+    they are the durable artifact the AI writes to, and the object the entire post-screening
+    pipeline hangs from.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th style="width:20%">Collection</th><th style="width:40%">Holds</th><th>Why it exists</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Job</strong></td>
+        <td>Title, description, requirements, weights (skills / experience / education), salary, location type, status, deadline.</td>
+        <td>The screening brief. Requirements feed the AI prompt; weights are captured per role.</td>
+      </tr>
+      <tr>
+        <td><strong>User</strong></td>
+        <td>Identity, role (<code>admin</code>/<code>talent</code>), name, e-mail, phone, avatar, Google link status.</td>
+        <td>Authentication and authorisation anchor; links to a talent profile.</td>
+      </tr>
+      <tr>
+        <td><strong>Talent</strong></td>
+        <td>Headline, bio, location, skills (with level and years), languages, experience, education, certifications, projects, availability, social links, raw CV.</td>
+        <td>The structured candidate record the AI reads — not the raw résumé.</td>
+      </tr>
+      <tr>
+        <td><strong>Application</strong></td>
+        <td>Job id, talent id, status (pending / reviewing / shortlisted / rejected / hired), screening id, notes.</td>
+        <td>Connects a person to a job and records the outcome of screening back onto their application.</td>
+      </tr>
+      <tr>
+        <td><strong>Screening</strong></td>
+        <td>Job id, ranked candidate results, comparison summary, and the full <code>pipelineState</code>.</td>
+        <td>The AI output plus the state machine of everything that follows.</td>
+      </tr>
+      <tr>
+        <td><strong>ExternalScreening</strong></td>
+        <td>Job id, source filename, totals, processed count, top candidates, all results, status.</td>
+        <td>Asynchronous job record for spreadsheet imports; supports progress and polling.</td>
+      </tr>
+      <tr>
+        <td><strong>Session</strong></td>
+        <td>Active session metadata per user.</td>
+        <td>Powers the "active sessions" list in account settings.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>The Screening record</h3>
+
+  <p>Each candidate entry inside a screening has a fixed, auditable shape:</p>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:26%">Field</th><th style="width:20%">Type</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>candidateId</code></td><td>string</td><td>Talent id (internal / talent pool) or applicant row id (spreadsheet).</td></tr>
+      <tr><td><code>rank</code></td><td>number</td><td>1-based position after the ranking stage, re-sequenced to stay contiguous.</td></tr>
+      <tr><td><code>matchScore</code></td><td>0–100</td><td>Overall fit score, clamped and rounded to an integer.</td></tr>
+      <tr><td><code>confidence</code></td><td>high / medium / low</td><td>Derived from the score band (≥80 high, ≥60 medium, else low).</td></tr>
+      <tr><td><code>strengths</code></td><td>string[]</td><td>Up to five short bullets describing requirement matches.</td></tr>
+      <tr><td><code>gaps</code></td><td>string[]</td><td>Up to five short bullets describing missing or weak areas.</td></tr>
+      <tr><td><code>reasoning</code></td><td>string</td><td>One-sentence justification, capped at 200 characters.</td></tr>
+      <tr><td><code>finalRecommendation</code></td><td>enum string</td><td>Strong hire / Consider / Weak fit / Reject.</td></tr>
+      <tr><td><code>comparisonSummary</code></td><td>string</td><td>Screening-level narrative on why the top candidates ranked highest.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Pipeline state machine</h3>
+
+  <p>
+    The screening document also embeds <code>pipelineState</code>, which is written back by the
+    UI at each step so a hiring flow survives a page reload:
+  </p>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:24%">Field</th><th>Contents</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>currentStep</code></td>
+        <td>One of <code>results → shortlist → interview_email → interview_manage → contract_generate → contract_email → complete</code>.</td>
+      </tr>
+      <tr><td><code>shortlistedIds</code></td><td>Candidate ids chosen for interview.</td></tr>
+      <tr>
+        <td><code>interviewCandidates</code></td>
+        <td>Per candidate: name, e-mail, rank, score, status (invited / confirmed / completed / no-show / rejected), scheduled date and time, rating, notes.</td>
+      </tr>
+      <tr>
+        <td><code>contractCandidates</code></td>
+        <td>Per candidate: name, e-mail, position, generated contract text, status (pending / sent / signed / declined).</td>
+      </tr>
+      <tr><td><code>completedHires</code></td><td>Candidate ids that reached a signed contract.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================= 5. WORKFLOW ============================= -->
+<section>
+  <h2 class="flow-head"><span class="num">5</span>End-to-end hiring workflow</h2>
+
+  <p>
+    The workflow has a pre-screening half (define the role and assemble the pool) and a
+    post-screening half (decide, interview, contract). AI occupies the middle.
+  </p>
+
+  <div class="flow">
+    <div class="node"><span class="t">1 · Define job</span><span class="d">description,<br />requirements, weights</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="t">2 · Source pool</span><span class="d">applicants, file,<br />talent pool</span></div>
+    <div class="arrow">→</div>
+    <div class="node accent"><span class="t">3 · AI screen</span><span class="d">score, then<br />rank</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="t">4 · Review</span><span class="d">compare,<br />decide</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="t">5 · Interview</span><span class="d">invite, track,<br />rate</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="t">6 · Contract</span><span class="d">generate,<br />send, sign</span></div>
+  </div>
+
+  <h3>Stage 1 — Define the job</h3>
+  <p>
+    An admin creates a job with a title, rich-text description, a list of requirements, and
+    three weights for <em>skills</em>, <em>experience</em> and <em>education</em>. The UI collects
+    weights as percentages (0–100) and persists them as decimals (0–1); both the create and
+    edit forms convert between the two, which is a common source of silent bugs in weighted
+    systems and is handled explicitly here. The job's status controls whether it appears as
+    open for applicants.
+  </p>
+
+  <h3>Stage 2 — Source the candidate pool</h3>
+  <p>Three sources are supported, and each produces the same normalised candidate shape:</p>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:20%">Source</th><th style="width:36%">What happens</th><th>Endpoint</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Internal applicants</strong></td>
+        <td>Applications for the job are read, each talent profile is populated with its user record, and mapped into candidate data.</td>
+        <td><code>POST /screening/ai/:jobId</code></td>
+      </tr>
+      <tr>
+        <td><strong>Spreadsheet upload</strong></td>
+        <td>A CSV or Excel file of external applicants (max 10 MB) is parsed; each row's résumé URL is fetched, text-extracted and AI-structured before screening.</td>
+        <td><code>POST /external-screening/upload</code></td>
+      </tr>
+      <tr>
+        <td><strong>Talent pool</strong></td>
+        <td>Talent records (from the Umurava pool integration) are upserted into users and talent profiles, then screened directly — useful for proactive sourcing without an application.</td>
+        <td><code>POST /screening/import/umurava</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    Rows without an e-mail address are discarded during import rather than silently creating
+    orphan profiles. The number of candidates kept is bounded by the requested
+    <code>topN</code> (10, 20, or a custom value), clamped to the size of the pool so the
+    request can never ask for more results than exist.
+  </p>
+
+  <h3>Stage 3 — Configure and run AI screening</h3>
+  <p>
+    The wizard walks the admin through five screens: <em>Select job → Source → Weights → Model
+    → Screening</em>. The model screen offers two providers:
+  </p>
+  <ul>
+    <li><strong>Gemini</strong> — the default, described in-product as the most accurate option, with rate-limiting risk under heavy load.</li>
+    <li><strong>Groq</strong> — a faster Llama-family path selected when latency or Gemini quota is the constraint.</li>
+  </ul>
+  <p>
+    Provider choice is not cosmetic: it selects between two parallel service functions
+    (<code>evaluateCandidates</code> vs <code>evaluateCandidatesGroqOnly</code>) and, for
+    spreadsheet imports, between two upload endpoints. Both share the same pipeline shape and
+    the same output contract, so downstream UI is identical.
+  </p>
+
+  <h3>Stage 4 — Review results</h3>
+  <p>
+    Results open on a summary view with a toggle to the full detail. For each candidate the
+    recruiter sees rank, score, confidence, recommendation, strengths, gaps and reasoning,
+    plus the pool-level comparison summary. A side-by-side compare page diffs two or more
+    candidates across shared skills, unique skills, languages and résumé content (opened in an
+    embedded viewer when a résumé URL exists). Exports are available as PDF and Excel.
+  </p>
+
+  <h3>Stage 5 — Shortlist and interview</h3>
+  <p>
+    Selected candidates advance into the pipeline. The interview invitation step composes a
+    templated e-mail per candidate — type (video, in-person, phone), date, time, duration and
+    location — and substitutes <code>{{candidateName}}</code>, <code>{{jobTitle}}</code>,
+    <code>{{interviewDate}}</code>, <code>{{interviewTime}}</code>, <code>{{duration}}</code> and
+    <code>{{location}}</code> before sending through the API's mail service. Delivery results
+    are aggregated as sent / failed counts with per-recipient error messages, so one bad
+    address cannot fail the batch.
+  </p>
+  <p>
+    The interview management step tracks each candidate's status (invited, confirmed,
+    completed, no-show, rejected), captures a rating and free-text feedback, and surfaces how
+    many candidates are ready for a contract.
+  </p>
+
+  <h3>Stage 6 — Generate and send contracts</h3>
+  <p>
+    Contract terms (position, employment type, salary, start date, duration, and the contract
+    body) are composed in the UI against a template, previewed per candidate, then either
+    exported as a PDF through jsPDF or sent by e-mail. The contract e-mail carries the
+    personalised body plus the full contract text, and the candidate's contract status moves
+    through pending → sent → signed (or declined). Completion writes the hire ids into
+    <code>completedHires</code> and the screening is marked complete.
+  </p>
+
+  <div class="stepper">
+    <div class="step"><span class="n">1</span><span class="l">Results</span></div>
+    <div class="step"><span class="n">2</span><span class="l">Shortlist</span></div>
+    <div class="step"><span class="n">3</span><span class="l">Interview invite</span></div>
+    <div class="step"><span class="n">4</span><span class="l">Interview</span></div>
+    <div class="step"><span class="n">5</span><span class="l">Contract draft</span></div>
+    <div class="step"><span class="n">6</span><span class="l">Contract sent</span></div>
+    <div class="step"><span class="n">7</span><span class="l">Complete</span></div>
+  </div>
+
+  <div class="callout">
+    <span class="label">Where humans remain in control</span>
+    <p>
+      Screening never auto-rejects. It writes a recommendation band and a score onto the
+      screening record and, for internal applicants, moves "Strong hire" candidates to
+      <code>shortlisted</code> and everyone else to <code>reviewing</code>. Nothing advances to
+      an interview or a contract without an explicit recruiter action.
+    </p>
+  </div>
+</section>
+
+<!-- ============================= 6. AI INTEGRATION ============================= -->
+<section>
+  <h2 class="flow-head"><span class="num">6</span>How AI is integrated</h2>
+
+  <p>
+    The AI layer lives entirely on the backend, inside
+    <code>services/gemini.service.ts</code> and the external-screening sub-services. The
+    frontend never talks to a model provider directly and never receives API keys; it calls
+    REST endpoints and renders structured JSON.
+  </p>
+
+  <h3>6.1 Where AI is used</h3>
+
+  <table>
+    <thead>
+      <tr><th style="width:27%">Capability</th><th style="width:30%">Model call</th><th>Output consumed by</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Résumé structuring</strong></td>
+        <td>Gemini, temperature 0.1, JSON response mode</td>
+        <td>External screening — turns raw résumé text into skills, roles, education and certifications.</td>
+      </tr>
+      <tr>
+        <td><strong>Per-candidate scoring</strong></td>
+        <td>Gemini or Groq, temperature 0, max 256 output tokens</td>
+        <td>Stage 1 of screening — one call per candidate, run concurrently.</td>
+      </tr>
+      <tr>
+        <td><strong>Ranking &amp; synthesis</strong></td>
+        <td>Gemini or Groq, temperature 0, max 4096 output tokens</td>
+        <td>Stage 2 — ordered ranks, recommendation bands, comparison summary.</td>
+      </tr>
+      <tr>
+        <td><strong>Comparison narrative</strong></td>
+        <td>Produced inside the Stage 2 call</td>
+        <td>Results header — why the shortlist looks the way it does.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>6.2 The two-stage screening pipeline</h3>
+
+  <p>
+    Screening is deliberately split so that cost scales with candidates but context does not.
+    Scoring each candidate in isolation keeps the prompt small, the output short and the
+    failure radius to a single person; ranking then operates over compact score summaries
+    rather than full résumés.
+  </p>
+
+  <div class="flow vert">
+    <div class="node">
+      <span class="t">Stage 0 — Heuristic prefilter (no AI)</span>
+      <span class="d">Tokenise the job's top five requirements; overlap them with the candidate's skills, roles and degrees to get a relevance ratio. Optionally keep only the top K candidates (env <code>SCREENING_AI_TOP_K</code>); otherwise all proceed.</span>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="node accent">
+      <span class="t">Stage 1 — Per-candidate AI scoring</span>
+      <span class="d">One prompt per candidate: job title, top requirements, skills, roles, degrees. Returns matchScore (0–100), up to 5 strengths, up to 5 gaps, one-sentence reason. Executed with bounded concurrency (default 10).</span>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="node">
+      <span class="t">Stage 2 — Ranking &amp; synthesis</span>
+      <span class="d">A single call receives the compact score/strength list and returns ordered ranks plus recommendation bands and a pool-level comparison summary.</span>
+    </div>
+    <div class="arrow">↓</div>
+    <div class="node">
+      <span class="t">Assembly &amp; persistence</span>
+      <span class="d">Confidence derived, ranks re-sequenced 1..N, candidates sorted ascending by rank, topN applied, screening document written.</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Important behaviour:</strong> only candidates that were actually AI-evaluated are
+    ranked and returned. A candidate skipped by the prefilter, or whose stage-1 call failed, is
+    not silently given a fabricated score — the skipped set is excluded from the output rather
+    than polluting the ranking with zeros.
+  </div>
+
+  <h3>6.3 The scoring prompt</h3>
+
+  <p>
+    Stage 1 is deliberately constrained: short criteria text, explicit bands, strict JSON, and a
+    hard cap on output length. The band definitions are part of the prompt, not an afterthought,
+    which is what makes the scores comparable across candidates.
+  </p>
+
+<pre><span class="c">// buildCandidateScoringPrompt(job, topRequirements, candidate)</span>
+Evaluate this candidate for the job.
+
+JOB:
+Title: &lt;job title&gt;
+Key Requirements:
+- &lt;requirement 1&gt; … (up to 5)
+
+CANDIDATE:
+CandidateId: &lt;id&gt;
+Name: &lt;name&gt;
+Skills: &lt;up to 20 unique skill names&gt;
+Experience (roles): &lt;up to 10 unique roles&gt;
+Education (degrees): &lt;up to 5 unique degrees&gt;
+
+TASK:
+Evaluate how well the candidate matches the job requirements.
+Calculate matchScore based on:
+- 90-100: Perfect match, exceeds all key requirements
+- 70-89:  Strong match, meets most requirements with relevant experience
+- 50-69:  Moderate match, meets some requirements
+- 30-49:  Weak match, limited relevant experience
+-  0-29:  Poor match, lacks key requirements
+
+Return STRICT JSON:
+{ "candidateId": "...", "matchScore": 75,
+  "strengths": ["short bullet"], "gaps": ["short bullet"],
+  "shortReason": "1 sentence" }</pre>
+
+  <h3>6.4 The ranking prompt</h3>
+
+  <p>
+    Stage 2 receives only compact summaries — not résumés — and is instructed to sort by score
+    with a deterministic tie-break rule. Because it is the same call that assigns
+    recommendations, the score-to-recommendation mapping is stated in the prompt and also
+    re-derived in code as a fallback.
+  </p>
+
+<pre>Rank these candidates in DESCENDING order by matchScore (highest first).
+Candidate with highest matchScore gets rank 1.
+
+CRITICAL RULES:
+1. Rank 1 = HIGHEST matchScore (strongest candidate)
+2. Sort ALL candidates by matchScore descending
+3. If scores equal, use strengths to break ties
+4. Assign ranks 1, 2, 3 … N sequentially
+5. Do NOT skip ranks or reorder arbitrarily
+
+Return JSON:
+{ "ranked": [ { "candidateId": "...", "rank": 1,
+               "finalRecommendation": "Strong hire" } ],
+  "comparisonSummary": "Why top candidates ranked highest" }
+
+Recommendations based on matchScore:
+80-100 → "Strong hire" | 60-79 → "Consider"
+40-59 → "Weak fit"   | 0-39 → "Reject"</pre>
+
+  <h3>6.5 Résumé structuring (external applicants)</h3>
+
+  <p>
+    Spreadsheet imports usually contain a résumé URL rather than structured data. For each
+    applicant the backend downloads the PDF, extracts text with pdf-parse, and asks Gemini to
+    return strict JSON: name, e-mail, phone, headline, a 2–3 sentence summary, a flat skills
+    list, and arrays of experience, education and certifications. The call runs at
+    temperature 0.1 with JSON response mode and a truncated input window, and it is wrapped so
+    that a model or network failure produces a deterministic fallback profile built from the
+    row's own fields instead of dropping the applicant.
+  </p>
+
+  <p>
+    Applicant-provided basics (name, e-mail, headline) act as hints that fill gaps when the
+    extracted text is ambiguous; the normaliser prefers parsed values but never returns empty
+    identity fields. Résumé fetching and structuring run sequentially per applicant, with the
+    processed count persisted every five records so the client's progress poll tracks real
+    work.
+  </p>
+
+  <h3>6.6 Provider strategy and resilience</h3>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:30%">Mechanism</th><th>Behaviour</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Deterministic output</strong></td>
+        <td>Temperature 0 for screening calls and JSON response mode for Gemini, so repeated runs over the same pool do not drift.</td>
+      </tr>
+      <tr>
+        <td><strong>Strict JSON parsing</strong></td>
+        <td>Responses are parsed directly; a parse failure is treated as a failed attempt rather than passed downstream as text.</td>
+      </tr>
+      <tr>
+        <td><strong>Retry with backoff</strong></td>
+        <td>Up to <code>SCREENING_AI_RETRIES + 1</code> attempts (capped at 6) on transient errors — HTTP 429, 500, resource-exhausted, timeouts — with exponential backoff plus jitter, capped at 6 seconds.</td>
+      </tr>
+      <tr>
+        <td><strong>Cross-provider fallback</strong></td>
+        <td>If Gemini keeps failing on a transient error and a Groq key is configured, the same prompt is re-issued to Groq before the call is considered failed.</td>
+      </tr>
+      <tr>
+        <td><strong>Per-candidate isolation</strong></td>
+        <td>A candidate whose scoring call fails gets an explicit "AI evaluation failed" gap marker; the rest of the run continues.</td>
+      </tr>
+      <tr>
+        <td><strong>Ranking fallback</strong></td>
+        <td>If the ranking call fails, ranks are assigned by sorting on matchScore and recommendations are mapped from score bands in code.</td>
+      </tr>
+      <tr>
+        <td><strong>Asynchronous imports</strong></td>
+        <td>External screening returns 202 immediately; status moves pending → processing → completed or failed, and the UI polls until terminal.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>6.7 Configuration knobs</h3>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:34%">Variable</th><th style="width:20%">Default</th><th>Effect</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>GEMINI_API_KEY</code></td><td>—</td><td>Required for the primary provider.</td></tr>
+      <tr><td><code>GEMINI_MODEL</code></td><td>env-defined</td><td>Model id used for scoring, ranking and résumé structuring.</td></tr>
+      <tr><td><code>GROQ_API_KEY</code></td><td>—</td><td>Enables Groq as fallback and as a selectable provider.</td></tr>
+      <tr><td><code>GROQ_MODEL</code></td><td><code>llama-4-scout</code></td><td>Model id for Groq calls.</td></tr>
+      <tr><td><code>SCREENING_AI_CONCURRENCY</code></td><td>10</td><td>Parallel stage-1 scoring calls; lower this if the provider rate-limits.</td></tr>
+      <tr><td><code>SCREENING_AI_TOP_K</code></td><td>0 (all)</td><td>Heuristic prefilter size — caps how many candidates are sent to the model.</td></tr>
+      <tr><td><code>SCREENING_AI_RETRIES</code></td><td>2</td><td>Retry count on transient failures (total attempts = value + 1).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Cost and latency control.</strong> Stage 1 caps output at 256 tokens per candidate and
+    only sends the top five requirements plus deduplicated skill names, roles and degrees.
+    <code>SCREENING_AI_TOP_K</code> is the main lever for large pools: it lets a run screen
+    hundreds of applicants heuristically while spending model calls only on the plausible
+    subset.
+  </div>
+</section>
+
+<!-- ============================= 7. WALKTHROUGH ============================= -->
+<section>
+  <h2 class="flow-head"><span class="num">7</span>Request walkthroughs</h2>
+
+  <h3>7.1 Internal screening (applicants for a job)</h3>
+
+  <ol>
+    <li>Admin finishes the wizard; the client calls <code>POST /screening/ai/:jobId</code> (or <code>/ai-groq/:jobId</code>).</li>
+    <li>Auth middleware validates the JWT; the controller loads the job, returning 404 if it is missing.</li>
+    <li>Applications for the job are fetched; an empty set returns 400 rather than an empty screening.</li>
+    <li>Talent profiles are loaded by id with their user records populated and mapped into candidate data.</li>
+    <li>The service runs stage 0, stage 1 (concurrently) and stage 2, then assembles sorted candidates.</li>
+    <li>A <code>Screening</code> document is written with candidates and comparison summary.</li>
+    <li>Each application is updated with the screening id, the AI reasoning as notes, and a status: "Strong hire" → <code>shortlisted</code>, otherwise <code>reviewing</code>.</li>
+    <li>The response returns the screening; the client routes to <code>/admin/screening/&lt;id&gt;</code>.</li>
+  </ol>
+
+  <h3>7.2 Spreadsheet import (external applicants)</h3>
+
+  <ol>
+    <li>Client posts multipart form data (<code>file</code>, <code>jobId</code>, <code>topN</code>) to <code>POST /external-screening/upload</code>.</li>
+    <li>Multer validates extension (.csv/.xlsx/.xls) and a 10 MB limit, storing the file in a temporary uploads directory.</li>
+    <li>Job existence is verified; an <code>ExternalScreening</code> record is created with status <code>processing</code>.</li>
+    <li>Rows are parsed; rows without an e-mail are dropped. Total applicant count is saved and the temp file is deleted.</li>
+    <li>The API responds <code>202</code> with the screening id and total count; processing continues in the background.</li>
+    <li>For each applicant: download résumé PDF → extract text → Gemini structuring → normalise into candidate data. Progress is persisted every five applicants.</li>
+    <li>The chosen provider evaluates the full applicant list.</li>
+    <li>Results are mapped to the external schema (including per-dimension match approximations) and sorted by score; top N are stored as <code>topCandidates</code>, all results as <code>allResults</code>, status set to <code>completed</code>.</li>
+    <li>The client polls <code>GET /external-screening/results/:id</code> and reads <code>progress</code> until it reaches 100%.</li>
+  </ol>
+
+  <h3>7.3 Talent pool import</h3>
+  <p>
+    The client supplies a talents array with the job id and topN. The controller upserts a user
+    (keyed by lower-cased e-mail) and a talent profile for each entry, normalising skills,
+    languages, experience, education, certifications, projects, availability and social links,
+    and back-links <code>User.talentProfileId</code>. The normalised set is then screened with
+    the same two-stage pipeline, and the response returns ranked talents enriched with their
+    contact metadata.
+  </p>
+
+  <h2 style="margin-top:8mm"><span class="num">8</span>API surface</h2>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:44%">Endpoint</th><th style="width:16%">Purpose</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>POST /auth/google</code>, <code>GET /auth/google/callback</code></td><td>Sign-in</td><td>OAuth exchange, user upsert, JWT issue.</td></tr>
+      <tr><td><code>GET /auth/me</code></td><td>Session</td><td>Returns profile plus Google-link status.</td></tr>
+      <tr><td><code>GET /jobs</code>, <code>GET /jobs/:id</code></td><td>Jobs</td><td>Public listings and single job detail.</td></tr>
+      <tr><td><code>POST /jobs</code>, <code>PUT /jobs/:id</code>, <code>DELETE /jobs/:id</code></td><td>Job admin</td><td>Create, edit, remove; weights stored as decimals.</td></tr>
+      <tr><td><code>GET /talents</code>, <code>GET /talents/:id</code>, <code>PUT /talents/:id</code></td><td>Talent profiles</td><td>Pool browsing and profile edits.</td></tr>
+      <tr><td><code>POST /applications</code>, <code>PUT /applications/:id/status</code></td><td>Applications</td><td>Apply and update status.</td></tr>
+      <tr><td><code>POST /screening/ai/:jobId</code></td><td>Screen applicants</td><td>Gemini pipeline over internal applicants.</td></tr>
+      <tr><td><code>POST /screening/ai-groq/:jobId</code></td><td>Screen applicants</td><td>Groq-only variant.</td></tr>
+      <tr><td><code>POST /screening/import/umurava</code></td><td>Screen pool</td><td>Upsert talents, then screen.</td></tr>
+      <tr><td><code>POST /screening/import/umurava-groq</code></td><td>Screen pool</td><td>Groq-only variant.</td></tr>
+      <tr><td><code>GET /screening</code>, <code>GET /screening/job/:jobId</code>, <code>GET /screening/:id</code></td><td>Results</td><td>Screening history and detail.</td></tr>
+      <tr><td><code>PUT /screening/:id</code></td><td>Pipeline state</td><td>Persists <code>pipelineState</code> as the flow advances.</td></tr>
+      <tr><td><code>POST /screening/:id/interview-email</code></td><td>Invites</td><td>Templated, per-candidate, batched with error collection.</td></tr>
+      <tr><td><code>POST /screening/:id/contract-email</code></td><td>Contracts</td><td>Sends contract body and terms.</td></tr>
+      <tr><td><code>POST /external-screening/upload</code>, <code>/upload-groq</code></td><td>Imports</td><td>202 Accepted, asynchronous, polled.</td></tr>
+      <tr><td><code>GET /external-screening/results/:id</code></td><td>Progress</td><td>Status, counts, percentage, top candidates.</td></tr>
+      <tr><td><code>GET /external-screening/results/:id/detailed</code></td><td>All results</td><td>Paginated full result set.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================= 9. SAFEGUARDS ============================= -->
+<section class="newpage">
+  <h2><span class="num">9</span>Human-in-the-loop and safeguards</h2>
+
+  <div class="cols">
+    <div>
+      <h4>Design safeguards</h4>
+      <ul>
+        <li><strong>Explanation is a first-class output.</strong> A score without strengths, gaps and a reason is not persisted.</li>
+        <li><strong>Confidence is surfaced.</strong> Low-confidence scores are visually distinguishable, so a borderline candidate is not mistaken for a strong one.</li>
+        <li><strong>Recommendations are bands, not decisions.</strong> Strong hire / Consider / Weak fit / Reject informs; the recruiter still shortlists.</li>
+        <li><strong>Weights belong to the role.</strong> Each job defines its own emphasis, so scoring is not one-size-fits-all across the organisation.</li>
+        <li><strong>Nothing is auto-rejected.</strong> The worst outcome for a candidate is "reviewing", not elimination.</li>
+        <li><strong>Pools are preserved.</strong> All external results are stored, not just the top N, so a later review can widen the shortlist.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Operational safeguards</h4>
+      <ul>
+        <li><strong>Bounded, deterministic calls</strong> — temperature 0, JSON mode, token caps, concurrency limits.</li>
+        <li><strong>Graceful degradation</strong> — fallback provider, per-candidate isolation, score-based ranking fallback.</li>
+        <li><strong>Explicit failure states</strong> — 400 for an empty pool, 404 for a missing job or screening, <code>failed</code> status for a broken import.</li>
+        <li><strong>Input hygiene</strong> — extension and size checks on uploads, e-mail requirement on rows, e-mail normalisation on upsert.</li>
+        <li><strong>Auditability</strong> — screening documents retain scores and reasoning; pipeline state retains who advanced and when.</li>
+        <li><strong>Least privilege</strong> — provider keys live only on the server; the client never sees them.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="label">Compliance framing</span>
+    <p>
+      Because every ranking is accompanied by stated evidence and a confidence level, a hiring
+      team can answer "why was this candidate ranked here?" without reconstructing a model run.
+      That is the practical precondition for treating AI-assisted screening as decision
+      <em>support</em> under GDPR-style rules: the human decision must remain explainable,
+      contestable and attributable to a person.
+    </p>
+  </div>
+
+  <h2 style="margin-top:8mm"><span class="num">10</span>Limitations and where this goes next</h2>
+
+  <p>Documented honestly, because these are the things a reviewer will ask about first:</p>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:34%">Current limitation</th><th>Consequence and next step</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Weights are captured but lightly used.</strong></td>
+        <td>Jobs store skills/experience/education weights and they travel with the job payload, but the scoring prompt drives the model with requirements and score bands rather than multiplying each dimension by its weight. Next step: ask the model for per-dimension sub-scores and compute the weighted total deterministically in code.</td>
+      </tr>
+      <tr>
+        <td><strong>External match sub-scores are approximations.</strong></td>
+        <td>The skills, experience and education match fields are derived from the overall score (40/35/25) rather than measured independently. They inform presentation, not ranking. Next step: derive them from per-dimension evaluation.</td>
+      </tr>
+      <tr>
+        <td><strong>Résumé parsing is sequential.</strong></td>
+        <td>Download and structuring per applicant run one at a time, so large imports are slow even though scoring is concurrent. Next step: apply the same bounded-concurrency worker used in stage 1.</td>
+      </tr>
+      <tr>
+        <td><strong>No semantic retrieval layer.</strong></td>
+        <td>Matching is prompt-plus-keyword overlap, not vector search over a talent corpus. Next step: embed profiles and use the heuristic stage as a recall filter over embeddings.</td>
+      </tr>
+      <tr>
+        <td><strong>Talent-pool source is simulated.</strong></td>
+        <td>The pool endpoint currently generates representative talent records, so the integration boundary is proven but the upstream system is not yet live.</td>
+      </tr>
+      <tr>
+        <td><strong>No formal bias evaluation.</strong></td>
+        <td>Scores are explained but not audited for demographic disparity. Next step: log anonymised outcomes and review score distributions across cohorts before scaling use.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-note">
+    <strong>Source of truth.</strong> This document was derived from the implementation in
+    <code>backend/src/services/gemini.service.ts</code>,
+    <code>backend/src/controllers/screening.controller.ts</code>,
+    <code>backend/src/controllers/external-screening.controller.ts</code>,
+    <code>backend/src/services/external-screening/</code>, the Mongoose models, and the
+    frontend screening wizard. Where the READMEs and the code disagreed, the code was followed.
+  </div>
+</section>
+
+</body>
+</html>

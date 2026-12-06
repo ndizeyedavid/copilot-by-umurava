@@ -7,6 +7,8 @@ import toast from "react-hot-toast";
 import { api } from "@/lib/api/client";
 import { useDispatch } from "react-redux";
 import { setAuth } from "@/lib/store/authSlice";
+import type { User } from "@/lib/store/authSlice";
+import type { ApiError } from "@/lib/api/errors";
 import { useRouter } from "next/navigation";
 
 type LoginValues = {
@@ -15,7 +17,7 @@ type LoginValues = {
 };
 
 type AuthResponse = {
-  user: any;
+  user: User;
   tokens: {
     accessToken: string;
     refreshToken?: string;
@@ -32,7 +34,7 @@ export default function LoginForm() {
     formState: { errors },
   } = useForm<LoginValues>();
 
-  const loginMutation = useMutation<AuthResponse, any, LoginValues>({
+  const loginMutation = useMutation<AuthResponse, ApiError, LoginValues>({
     mutationFn: async (values) => {
       const res = await api.post("/auth/login/local", values);
       return res.data;
@@ -50,7 +52,7 @@ export default function LoginForm() {
     },
   });
 
-  const googleMutation = useMutation<AuthResponse, any, string>({
+  const googleMutation = useMutation<AuthResponse, ApiError, string>({
     mutationFn: async (credential) => {
       const res = await api.post("/auth/google/one-tap", { credential });
       return res.data;
@@ -104,7 +106,7 @@ export default function LoginForm() {
 
       {/* Forgot password */}
       <div className="text-right -mt-2">
-        <Link href="" className="text-sm text-[#286ef0] hover:text-[#2566de]">
+        <Link href="/contact-us" className="text-sm text-[#286ef0] hover:text-[#2566de]">
           Forgot Your Password?
         </Link>
       </div>
@@ -141,7 +143,7 @@ export default function LoginForm() {
 
       <div className="text-center mt-2">
         <span className="text-sm w-full text-gray-500">
-          Reserved for Umurava's Hiring Team{" "}
+          Reserved for Umurava&apos;s Hiring Team{" "}
           <Link
             href="/dashboard/auth/register"
             className="text-[#286ef0] font-semibold hover:text-[#286ef0]/80 hidden"

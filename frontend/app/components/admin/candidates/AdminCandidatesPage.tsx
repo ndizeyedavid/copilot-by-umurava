@@ -33,6 +33,7 @@ import { FaLinkedin, FaGithub } from "react-icons/fa";
 import AdminApplicationDetailModal from "@/app/components/admin/applications/AdminApplicationDetailModal";
 import type { AdminApplicationRow } from "@/app/components/admin/applications/AdminApplicationsTable";
 import { api } from "@/lib/api/client";
+import { getApiErrorMessage } from "@/lib/api/errors";
 
 export type AdminCandidateRow = {
   id: string;
@@ -54,8 +55,8 @@ type BackendTalent = {
   headline: string;
   location: string;
   skills: { name: string }[];
-  experience: any[];
-  education: any[];
+  experience: unknown[];
+  education: unknown[];
   availability?: { status?: "Available" | "Open" | "Not Available" };
   socialLinks?: string[];
   userId?: {
@@ -80,7 +81,7 @@ function formatExperience(value: BackendTalent["experience"]) {
 function formatEducation(value: BackendTalent["education"]) {
   const n = Array.isArray(value) ? value.length : 0;
   if (n <= 0) return "Umurava";
-  const latest = value[n - 1] as any;
+  const latest = value[n - 1] as { degree?: string; fieldOfStudy?: string } | undefined;
   const degree = String(latest?.degree ?? "").trim();
   const field = String(latest?.fieldOfStudy ?? "").trim();
   if (degree && field) return `${degree} • ${field}`;
@@ -245,7 +246,7 @@ export default function AdminCandidatesPage() {
   });
 
   const isLoading = talentsQuery.isLoading;
-  const errorMessage = (talentsQuery.error as any)?.message || null;
+  const errorMessage = getApiErrorMessage(talentsQuery.error);
 
   return (
     <div className="space-y-6">

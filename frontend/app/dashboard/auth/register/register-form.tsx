@@ -9,6 +9,8 @@ import toast from "react-hot-toast";
 import { api } from "@/lib/api/client";
 import { useDispatch } from "react-redux";
 import { setAuth } from "@/lib/store/authSlice";
+import type { User } from "@/lib/store/authSlice";
+import type { ApiError } from "@/lib/api/errors";
 import { useRouter } from "next/navigation";
 
 type RegisterValues = {
@@ -20,7 +22,7 @@ type RegisterValues = {
 };
 
 type AuthResponse = {
-  user: any;
+  user: User;
   tokens: {
     accessToken: string;
     refreshToken?: string;
@@ -38,7 +40,7 @@ export default function RegisterForm() {
     formState: { errors },
   } = useForm<RegisterValues>();
 
-  const registerMutation = useMutation<AuthResponse, any, RegisterValues>({
+  const registerMutation = useMutation<AuthResponse, ApiError, RegisterValues>({
     mutationFn: async (values) => {
       const res = await api.post("/auth/register/local", {
         ...values,
@@ -57,7 +59,7 @@ export default function RegisterForm() {
     },
   });
 
-  const googleMutation = useMutation<AuthResponse, any, string>({
+  const googleMutation = useMutation<AuthResponse, ApiError, string>({
     mutationFn: async (credential) => {
       const res = await api.post("/auth/google/one-tap", {
         credential,

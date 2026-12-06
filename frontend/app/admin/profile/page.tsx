@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
@@ -17,6 +17,7 @@ import {
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { api } from "@/lib/api/client";
+import type { ApiError } from "@/lib/api/errors";
 
 type MeUser = {
   _id?: string;
@@ -49,16 +50,17 @@ export default function AdminProfilePage() {
     phone: "",
     picture: "",
   });
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!user) return;
+  if (user && user._id !== loadedUserId) {
+    setLoadedUserId(user._id ?? null);
     setForm({
       firstName: String(user.firstName ?? ""),
       lastName: String(user.lastName ?? ""),
       phone: String(user.phone ?? ""),
       picture: String(user.picture ?? ""),
     });
-  }, [user?._id]);
+  }
 
   const canSave = useMemo(() => {
     if (!user) return false;
@@ -85,7 +87,7 @@ export default function AdminProfilePage() {
       await queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
       toast.success("Profile updated");
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Failed to update profile");
     },
   });

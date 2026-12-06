@@ -16,7 +16,7 @@ export default function CtaSection() {
           </p>
 
           <a
-            href="/admin/auth/login"
+            href="/dashboard/auth/login"
             className="inline-block px-[24px] py-[12px] bg-white text-[#4640de] font-bold transition-all hover:bg-[#d6d5fd]"
           >
             Get Started

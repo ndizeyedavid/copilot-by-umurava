@@ -54,12 +54,26 @@ export default function ResultsStep({
 }) {
   const [view, setView] = useState<"summary" | "detailed">("summary");
   const [displayedSummary, setDisplayedSummary] = useState("");
+  const [summarySource, setSummarySource] = useState(comparisonSummary);
   const [profileCandidate, setProfileCandidate] =
     useState<CandidateResult | null>(null);
   const [visibleCount, setVisibleCount] = useState(0);
+  const [resultsSource, setResultsSource] = useState(results);
   const topRef = useRef<HTMLDivElement | null>(null);
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Reset the typing animation when the summary changes.
+  if (summarySource !== comparisonSummary) {
+    setSummarySource(comparisonSummary);
+    setDisplayedSummary("");
+  }
+
+  // Reset the reveal animation when the results change.
+  if (resultsSource !== results) {
+    setResultsSource(results);
+    setVisibleCount(0);
+  }
 
   // Typing animation for comparison summary
   useEffect(() => {
@@ -67,7 +81,6 @@ export default function ResultsStep({
       comparisonSummary ||
       "Top candidates show a strong correlation with job requirements.";
     let index = 0;
-    setDisplayedSummary("");
 
     const interval = setInterval(() => {
       if (index < summaryText.length) {
@@ -89,11 +102,8 @@ export default function ResultsStep({
     }
 
     if (!results || results.length === 0) {
-      setVisibleCount(0);
       return;
     }
-
-    setVisibleCount(0);
 
     revealTimerRef.current = setInterval(() => {
       setVisibleCount((prev) => {
@@ -417,7 +427,7 @@ export default function ResultsStep({
                         </p>
                         <div className="rounded-xl border border-gray-100 bg-white p-4">
                           <p className="text-sm leading-relaxed italic text-[#25324B]">
-                            "{c.reasoning}"
+                            &quot;{c.reasoning}&quot;
                           </p>
                         </div>
                       </div>

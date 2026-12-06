@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -12,6 +12,8 @@ import AdminJobsTable, {
 } from "@/app/components/admin/jobs/AdminJobsTable";
 import AdminJobsToolbar from "@/app/components/admin/jobs/AdminJobsToolbar";
 import { api } from "@/lib/api/client";
+import { getApiErrorMessage } from "@/lib/api/errors";
+import type { ApiError } from "@/lib/api/errors";
 
 type BackendJob = {
   _id?: string;
@@ -148,7 +150,7 @@ export default function AdminJobsPage() {
       await queryClient.invalidateQueries({ queryKey: ["admin", "jobs"] });
       toast.success("Job deleted");
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Failed to delete job");
     },
   });
@@ -171,7 +173,7 @@ export default function AdminJobsPage() {
       });
       toast.success("Job updated");
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Failed to update job");
     },
   });
@@ -221,9 +223,9 @@ export default function AdminJobsPage() {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const safePage = Math.min(page, totalPages - 1);
 
-  useEffect(() => {
-    if (safePage !== page) setPage(safePage);
-  }, [page, safePage]);
+  if (safePage !== page) {
+    setPage(safePage);
+  }
 
   const handleSort = (key: SortKey) => {
     setPage(0);
@@ -269,8 +271,8 @@ export default function AdminJobsPage() {
 
   const isLoading = jobsQuery.isLoading || applicationsQuery.isLoading;
   const errorMessage =
-    (jobsQuery.error as any)?.message ||
-    (applicationsQuery.error as any)?.message ||
+    getApiErrorMessage(jobsQuery.error) ||
+    getApiErrorMessage(applicationsQuery.error) ||
     null;
 
   return (

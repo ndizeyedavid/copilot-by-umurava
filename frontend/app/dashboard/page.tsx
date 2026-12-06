@@ -37,6 +37,18 @@ type BackendApplication = {
   createdAt: string;
 };
 
+function daysUntil(target: string): number {
+  const deadline = new Date(target);
+  return Math.max(
+    0,
+    Math.ceil((deadline.getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
+  );
+}
+
+function isUpcoming(target: string): boolean {
+  return new Date(target).getTime() > Date.now();
+}
+
 export default function DashboardPage() {
   const talentQuery = useQuery({
     queryKey: ["talent", "me"],
@@ -106,11 +118,7 @@ export default function DashboardPage() {
 
   const recommendedJobs = useMemo(() => {
     return jobs.slice(0, 4).map((j) => {
-      const deadline = new Date(j.deadline);
-      const daysLeft = Math.max(
-        0,
-        Math.ceil((deadline.getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
-      );
+      const daysLeft = daysUntil(j.deadline);
 
       const hasApplied = applications.some((app) => app.jobId === j._id);
 
@@ -120,7 +128,8 @@ export default function DashboardPage() {
         company: "Umurava",
         description: j.description,
         location: j.locationType === "remote" ? "Remote" : "Rwanda",
-        type: (j.jobType.charAt(0).toUpperCase() + j.jobType.slice(1)) as any,
+        type: (j.jobType.charAt(0).toUpperCase() +
+          j.jobType.slice(1)) as "Full-time" | "Part-time" | "Contract" | "Remote",
         daysLeft,
         mode: j.locationType,
         salary: j.salary
@@ -128,14 +137,14 @@ export default function DashboardPage() {
           : "Competitive",
         postedAt: new Date(j.createdAt).toLocaleDateString(),
         tags: j.requirements || [],
-        status: hasApplied ? "Applied" : "Open",
+        status: (hasApplied ? "Applied" : "Open") as "Open" | "Applied",
       };
     });
   }, [jobs, applications]);
 
   const allDeadlines = useMemo(() => {
     return jobs
-      .filter((j) => new Date(j.deadline).getTime() > Date.now())
+      .filter((j) => isUpcoming(j.deadline))
       .sort(
         (a, b) =>
           new Date(a.deadline).getTime() - new Date(b.deadline).getTime(),
@@ -157,7 +166,6 @@ export default function DashboardPage() {
       <div className="grid grid-cols-[1fr_320px] gap-3">
         <div className="space-y-8">
           <DashboardStats stats={stats} />
-          {/* @ts-ignore */}
           <JobRecommendations jobs={recommendedJobs} />
         </div>
 

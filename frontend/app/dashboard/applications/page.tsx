@@ -74,7 +74,9 @@ export default function ApplicationsPage() {
         jobTitle: job?.title || "Unknown Job",
         company: "Umurava",
         location: job?.locationType === "remote" ? "Remote" : "Rwanda",
-        type: job?.jobType ? (job.jobType.charAt(0).toUpperCase() + job.jobType.slice(1)) as any : "Full-time",
+        type: job?.jobType
+          ? job.jobType.charAt(0).toUpperCase() + job.jobType.slice(1)
+          : "Full-time",
         appliedDate: new Date(app.createdAt).toLocaleDateString(),
         status: statusMap[app.status] || "Reviewing",
       };

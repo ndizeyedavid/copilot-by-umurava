@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   MapPin,
   Edit3,
@@ -27,6 +27,7 @@ import LanguageForm from "./components/forms/LanguageForm";
 import CertificateForm from "./components/forms/CertificateForm";
 import BioForm from "./components/forms/BioForm";
 import UserDetailsForm from "./components/forms/UserDetailsForm";
+import type { UserDetailsFormValues } from "./components/forms/UserDetailsForm";
 import SocialsForm from "./components/forms/SocialsForm";
 import { ImGithub, ImLinkedin2 } from "react-icons/im";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -34,6 +35,23 @@ import { api } from "@/lib/api/client";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { updateProfile } from "@/lib/store/authSlice";
+import type { ApiError } from "@/lib/api/errors";
+
+type TalentUpdatePayload = {
+  experience?: Experience[];
+  skills?: Skill[];
+  languages?: Language[];
+  certifications?: Certificate[];
+  bio?: string;
+  headline?: string;
+  location?: string;
+  socialLinks?: string[];
+  userId?: {
+    firstName?: string;
+    lastName?: string;
+    picture?: string;
+  };
+};
 
 export default function ProfilePage() {
   const queryClient = useQueryClient();
@@ -84,33 +102,34 @@ export default function ProfilePage() {
     certifications: [] as Certificate[],
   });
 
-  useEffect(() => {
-    if (talent) {
-      setUserData({
-        firstName: talent.userId?.firstName || "",
-        lastName: talent.userId?.lastName || "",
-        email: talent.userId?.email || "",
-        picture: talent.userId?.picture || null,
-      });
-      setTalentData({
-        headline: talent.headline || "",
-        bio: talent.bio || "",
-        location: talent.location || "",
-        skills: talent.skills || [],
-        experience: talent.experience || [],
-        availability: talent.availability || {
-          status: "Available",
-          type: "Full-time",
-        },
-        socialLinks: talent.socialLinks || [],
-        languages: talent.languages || [],
-        certifications: talent.certifications || [],
-      });
-    }
-  }, [talent]);
+  const [loadedTalentId, setLoadedTalentId] = useState<string | null>(null);
+
+  if (talent && talent._id !== loadedTalentId) {
+    setLoadedTalentId(talent._id);
+    setUserData({
+      firstName: talent.userId?.firstName || "",
+      lastName: talent.userId?.lastName || "",
+      email: talent.userId?.email || "",
+      picture: talent.userId?.picture || null,
+    });
+    setTalentData({
+      headline: talent.headline || "",
+      bio: talent.bio || "",
+      location: talent.location || "",
+      skills: talent.skills || [],
+      experience: talent.experience || [],
+      availability: talent.availability || {
+        status: "Available",
+        type: "Full-time",
+      },
+      socialLinks: talent.socialLinks || [],
+      languages: talent.languages || [],
+      certifications: talent.certifications || [],
+    });
+  }
 
   const updateTalentMutation = useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: TalentUpdatePayload) => {
       console.log(payload);
       const res = await api.put(`/talents/${talent._id}`, payload);
       return res.data;
@@ -146,7 +165,7 @@ export default function ProfilePage() {
         window.location.reload();
       }
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error(error?.response?.data?.message || "Failed to update profile");
       // Revert Redux state if needed (optional, could just invalidate and refetch)
       queryClient.invalidateQueries({ queryKey: ["user", "me"] });
@@ -211,7 +230,7 @@ export default function ProfilePage() {
     closeModal();
   };
 
-  const handleUpdateDetails = (data: any) => {
+  const handleUpdateDetails = (data: UserDetailsFormValues) => {
     updateTalentMutation.mutate({
       headline: data.headline,
       location: data.location,
@@ -225,7 +244,7 @@ export default function ProfilePage() {
     closeModal();
   };
 
-  const handleUpdateSocials = (data: any) => {
+  const handleUpdateSocials = (data: { socialLinks: string[] }) => {
     updateTalentMutation.mutate({ socialLinks: data.socialLinks });
     closeModal();
   };

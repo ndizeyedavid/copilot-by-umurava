@@ -68,28 +68,24 @@ export default function ShortlistStep({
     }
   };
 
-  const filteredCandidates = useMemo(() => {
-    let list = candidates.filter(
-      (c) =>
-        c.name.toLowerCase().includes(query.toLowerCase()) ||
-        c.email.toLowerCase().includes(query.toLowerCase()) ||
-        c.strengths.some((s) =>
-          s.toLowerCase().includes(query.toLowerCase()),
-        ),
-    );
-
-    if (filterConf !== "all") {
-      list = list.filter((c) => c.confidence === filterConf);
-    }
-
-    list.sort((a, b) => {
+  const lowerQuery = query.toLowerCase();
+  const matchedCandidates = candidates.filter(
+    (c) =>
+      c.name.toLowerCase().includes(lowerQuery) ||
+      c.email.toLowerCase().includes(lowerQuery) ||
+      c.strengths.some((s) => s.toLowerCase().includes(lowerQuery)),
+  );
+  const filteredCandidates = (
+    filterConf === "all"
+      ? matchedCandidates
+      : matchedCandidates.filter((c) => c.confidence === filterConf)
+  )
+    .slice()
+    .sort((a, b) => {
       if (sortBy === "rank") return a.rank - b.rank;
       if (sortBy === "score") return b.matchScore - a.matchScore;
       return a.name.localeCompare(b.name);
     });
-
-    return list;
-  }, [candidates, query, sortBy, filterConf]);
 
   const summary = useMemo(() => {
     const selected = candidates.filter((c) => selectedIds.has(c.candidateId));

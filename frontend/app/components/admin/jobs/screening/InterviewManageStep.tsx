@@ -17,6 +17,7 @@ import {
   Loader2,
   MoreHorizontal,
   Star,
+  type LucideIcon,
 } from "lucide-react";
 
 export type InterviewStatus =
@@ -50,7 +51,7 @@ interface InterviewManageStepProps {
 
 const STATUS_CONFIG: Record<
   InterviewStatus,
-  { label: string; color: string; icon: any }
+  { label: string; color: string; icon: LucideIcon }
 > = {
   invited: {
     label: "Invited",

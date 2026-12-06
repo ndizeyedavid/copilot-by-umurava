@@ -2,10 +2,9 @@ import {
   generateUploadButton,
   generateUploadDropzone,
 } from "@uploadthing/react";
+import { BACKEND_ORIGIN } from "./api/client";
 
-const url = process.env.NEXT_PUBLIC_BACKEND_URL
-  ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/uploadthing`
-  : "http://localhost:3000/api/uploadthing";
+const url = `${BACKEND_ORIGIN}/api/uploadthing`;
 
 export const UploadButton = generateUploadButton({
   url,

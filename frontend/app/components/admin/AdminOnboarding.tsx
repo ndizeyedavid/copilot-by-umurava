@@ -27,7 +27,7 @@ export default function AdminOnboarding({
             Welcome to Copilot <br /> by Umurava! 🎉
           </h2>
           <p className="text-gray-600">
-            Let's take a quick tour to help you get familiar with all the
+            Let&apos;s take a quick tour to help you get familiar with all the
             powerful features available to manage your recruitment platform.
           </p>
         </div>
@@ -126,7 +126,7 @@ export default function AdminOnboarding({
       content: (
         <div className="text-center">
           <h2 className="text-xl font-bold text-gray-900 mb-2">
-            You're All Set! 🚀
+            You&apos;re All Set! 🚀
           </h2>
           <p className="text-gray-600">
             Now you know your way around the admin dashboard. Start managing
@@ -138,12 +138,21 @@ export default function AdminOnboarding({
     },
   ];
 
-  const handleJoyrideCallback = (data: any) => {
+  const handleJoyrideCallback = (data: {
+    status?: string;
+    type?: string;
+    step?: unknown;
+  }) => {
     const { status, type, step } = data;
+
+    const stepTarget =
+      typeof step === "string"
+        ? step
+        : (step as { target?: string } | undefined)?.target;
 
     if (
       type === EVENTS.STEP_AFTER &&
-      step?.target === '[data-tour="sidebar-navigation"]'
+      stepTarget === '[data-tour="sidebar-navigation"]'
     ) {
       // Scroll to sidebar if needed
       const sidebar = document.querySelector(

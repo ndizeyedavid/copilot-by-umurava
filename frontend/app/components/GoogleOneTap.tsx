@@ -6,10 +6,11 @@ import toast from "react-hot-toast";
 import { api } from "@/lib/api/client";
 import { useDispatch } from "react-redux";
 import { setAuth } from "@/lib/store/authSlice";
+import type { User } from "@/lib/store/authSlice";
 import { useRouter } from "next/navigation";
 
 type OneTapResponse = {
-  user: any;
+  user: User;
   tokens: {
     accessToken: string;
     refreshToken?: string;

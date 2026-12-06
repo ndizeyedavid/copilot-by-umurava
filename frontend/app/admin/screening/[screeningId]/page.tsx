@@ -19,10 +19,11 @@ import ContractEmailStep, {
   ContractWithEmail,
 } from "@/app/components/admin/jobs/screening/ContractEmailStep";
 import ScreeningOnboarding from "@/app/components/admin/screening/ScreeningOnboarding";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
+import type { ApiError } from "@/lib/api/errors";
 import { CheckCircle2 } from "lucide-react";
 
 type PipelineStep =
@@ -33,6 +34,31 @@ type PipelineStep =
   | "contract_generate"
   | "contract_email"
   | "complete";
+
+function notifyScreeningCompleted(screeningId: string) {
+  // Play completion sound
+  const audio = new Audio("/sounds/notification.mp3");
+  audio.play().catch((err) => console.log("Audio play failed:", err));
+
+  // Add notification to localStorage
+  const notifications = JSON.parse(
+    localStorage.getItem("notifications") || "[]",
+  );
+  const newNotification = {
+    id: Date.now().toString(),
+    title: "Screening Completed",
+    message: `Screening ${screeningId} has been completed successfully.`,
+    type: "success",
+    category: "job",
+    createdAt: new Date().toISOString(),
+    isRead: false,
+  };
+  localStorage.setItem(
+    "notifications",
+    JSON.stringify([newNotification, ...notifications]),
+  );
+  console.log("Notification added to localStorage");
+}
 
 export default function ScreeningResultsPage() {
   const params = useParams<{ screeningId: string }>();
@@ -61,14 +87,19 @@ export default function ScreeningResultsPage() {
 
   // Track if initial load is done
   const [isStateLoaded, setIsStateLoaded] = useState(false);
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
   const [runTour, setRunTour] = useState(false);
 
-  useEffect(() => {
-    const hasSeenOnboarding = localStorage.getItem("screening-onboarding-seen");
-    if (!hasSeenOnboarding && isStateLoaded && step === "results") {
-      setRunTour(true);
-    }
-  }, [isStateLoaded, step]);
+  const [hasSeenOnboarding] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return Boolean(localStorage.getItem("screening-onboarding-seen"));
+  });
+  const [tourInitialized, setTourInitialized] = useState(false);
+
+  if (!tourInitialized && isStateLoaded && step === "results") {
+    setTourInitialized(true);
+    if (!hasSeenOnboarding) setRunTour(true);
+  }
 
   const handleOnboardingComplete = () => {
     localStorage.setItem("screening-onboarding-seen", "true");
@@ -122,6 +153,13 @@ export default function ScreeningResultsPage() {
     results: ExternalResult[];
   };
 
+  type FetchedTalent = {
+    userId?: { firstName?: string; lastName?: string; email?: string };
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+  };
+
   const resultsQuery = useQuery({
     queryKey: ["admin", "screening-results", screeningId],
     enabled: !!screeningId,
@@ -143,7 +181,7 @@ export default function ScreeningResultsPage() {
             let email = "";
             try {
               const talentRes = await api.get(`/talents/${c.candidateId}`);
-              const t = talentRes.data?.fetchedTalent as any;
+              const t = talentRes.data?.fetchedTalent as FetchedTalent | undefined;
               const first = String(
                 t?.userId?.firstName ?? t?.firstName ?? "",
               ).trim();
@@ -178,8 +216,8 @@ export default function ScreeningResultsPage() {
           comparisonSummary: screening.comparisonSummary,
           results: enriched.sort((a, b) => a.rank - b.rank),
         };
-      } catch (err: any) {
-        const status = err?.response?.status;
+      } catch (err) {
+        const status = (err as ApiError)?.response?.status;
         if (status && status !== 404) throw err;
 
         const extRes = await api.get(
@@ -231,7 +269,7 @@ export default function ScreeningResultsPage() {
       }
     },
     refetchInterval: (query) => {
-      const data: any = query.state.data;
+      const data = query.state.data;
       if (data?.kind === "external" && data?.status === "processing")
         return 2000;
       return false;
@@ -284,7 +322,7 @@ export default function ScreeningResultsPage() {
         "triggered-screenings",
         JSON.stringify(triggeredScreenings),
       );
-      triggerNotification();
+      notifyScreeningCompleted(screeningId);
     }
 
     // For internal screenings: trigger when results are first available
@@ -297,36 +335,12 @@ export default function ScreeningResultsPage() {
         "triggered-screenings",
         JSON.stringify(triggeredScreenings),
       );
-      triggerNotification();
+      notifyScreeningCompleted(screeningId);
     }
 
     prevStatusRef.current = currentStatus;
   }, [resultsQuery.data, screeningId]);
 
-  const triggerNotification = () => {
-    // Play completion sound
-    const audio = new Audio("/sounds/notification.mp3");
-    audio.play().catch((err) => console.log("Audio play failed:", err));
-
-    // Add notification to localStorage
-    const notifications = JSON.parse(
-      localStorage.getItem("notifications") || "[]",
-    );
-    const newNotification = {
-      id: Date.now().toString(),
-      title: "Screening Completed",
-      message: `Screening ${screeningId} has been completed successfully.`,
-      type: "success",
-      category: "job",
-      createdAt: new Date().toISOString(),
-      isRead: false,
-    };
-    localStorage.setItem(
-      "notifications",
-      JSON.stringify([newNotification, ...notifications]),
-    );
-    console.log("Notification added to localStorage");
-  };
 
   const isInternal = resultsQuery.data?.kind === "internal";
   const results = resultsQuery.data?.results ?? [];
@@ -367,30 +381,29 @@ export default function ScreeningResultsPage() {
     );
   };
 
-  // Load pipeline state from screening data
-  useEffect(() => {
-    if (isStateLoaded) return;
-    const screening = resultsQuery.data?.screening;
-    if (!screening) return; // Wait for data to load
-    if (screening.pipelineState) {
-      const ps = screening.pipelineState;
+  // Load pipeline state from the fetched screening data.
+  const screeningForPipeline = resultsQuery.data?.screening;
+  if (!isStateLoaded && screeningForPipeline) {
+    const ps = screeningForPipeline.pipelineState;
+    if (ps) {
       setStep(ps.currentStep);
       setShortlistedIds(ps.shortlistedIds || []);
       setInterviewCandidates(ps.interviewCandidates || []);
       setContractCandidates(ps.contractCandidates || []);
       setCompletedHires(ps.completedHires || []);
       setSelectedCandidateIds(ps.shortlistedIds || []);
-      // Set prevStateRef to prevent immediate re-save
-      prevStateRef.current = JSON.stringify({
-        currentStep: ps.currentStep,
-        shortlistedIds: ps.shortlistedIds || [],
-        interviewCandidates: ps.interviewCandidates || [],
-        contractCandidates: ps.contractCandidates || [],
-        completedHires: ps.completedHires || [],
-      });
+      setSavedSnapshot(
+        JSON.stringify({
+          currentStep: ps.currentStep,
+          shortlistedIds: ps.shortlistedIds || [],
+          interviewCandidates: ps.interviewCandidates || [],
+          contractCandidates: ps.contractCandidates || [],
+          completedHires: ps.completedHires || [],
+        }),
+      );
     }
     setIsStateLoaded(true);
-  }, [resultsQuery.data, isStateLoaded]);
+  }
 
   // Save pipeline state mutation
   const savePipelineState = useMutation({
@@ -446,7 +459,7 @@ export default function ScreeningResultsPage() {
   });
 
   // Helper to save current state
-  const persistState = () => {
+  const persistState = useCallback(() => {
     if (!screeningId) return;
     savePipelineState.mutate({
       currentStep: step,
@@ -455,11 +468,17 @@ export default function ScreeningResultsPage() {
       contractCandidates,
       completedHires,
     });
-  };
+  }, [
+    screeningId,
+    step,
+    shortlistedIds,
+    interviewCandidates,
+    contractCandidates,
+    completedHires,
+    savePipelineState,
+  ]);
 
   // Refs for auto-save comparison
-  const prevStateRef = useRef<string>("");
-
   // Auto-save when state changes (debounced, with JSON comparison)
   useEffect(() => {
     if (!isStateLoaded || !screeningId) return;
@@ -473,10 +492,10 @@ export default function ScreeningResultsPage() {
     });
 
     // Only save if state actually changed
-    if (currentState === prevStateRef.current) return;
+    if (currentState === savedSnapshot) return;
 
     const timeout = setTimeout(() => {
-      prevStateRef.current = currentState;
+      setSavedSnapshot(currentState);
       persistState();
     }, 500);
 
@@ -489,6 +508,8 @@ export default function ScreeningResultsPage() {
     completedHires,
     isStateLoaded,
     screeningId,
+    savedSnapshot,
+    persistState,
   ]);
 
   return (
