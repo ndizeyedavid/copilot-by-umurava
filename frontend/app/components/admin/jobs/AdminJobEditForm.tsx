@@ -10,6 +10,8 @@ import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import RichTextEditor from "@/app/components/admin/form/RichTextEditor";
 import JobOnboarding from "./JobOnboarding";
 import { api } from "@/lib/api/client";
+import { getApiErrorMessage } from "@/lib/api/errors";
+import type { ApiError } from "@/lib/api/errors";
 
 type FormValues = {
   title: string;
@@ -44,6 +46,19 @@ type BackendJob = {
   status?: "open" | "closed" | "draft";
   salary?: { amount?: number; currency?: "USD" | "RWF" };
   benefits?: string[];
+};
+
+type JobPayload = {
+  title: string;
+  description: string;
+  requirements: string[];
+  weights: { skills: number; experience: number; education: number };
+  deadline: string;
+  jobType: "full-time" | "part-time";
+  locationType: "on-site" | "hybrid" | "remote";
+  status: "open" | "closed" | "draft";
+  salary: { amount: number; currency: "USD" | "RWF" };
+  benefits: string[];
 };
 
 function isoToDateInput(value: string | Date | undefined) {
@@ -197,7 +212,11 @@ export default function AdminJobEditForm() {
     setValue("weights.education", clamp(next.education), { shouldDirty: true });
   };
 
-  const updateJobMutation = useMutation<any, unknown, { payload: any }>({
+  const updateJobMutation = useMutation<
+    unknown,
+    ApiError,
+    { payload: JobPayload }
+  >({
     mutationFn: async ({ payload }) => {
       const res = await api.put(`/jobs/${jobId}`, payload);
       return res.data;
@@ -210,7 +229,7 @@ export default function AdminJobEditForm() {
       toast.success("Job updated");
       router.push(`/admin/jobs/${jobId}`);
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Failed to update job");
     },
   });
@@ -246,7 +265,7 @@ export default function AdminJobEditForm() {
   };
 
   const isLoading = jobQuery.isLoading;
-  const errorMessage = (jobQuery.error as any)?.message || null;
+  const errorMessage = getApiErrorMessage(jobQuery.error) || null;
 
   const [runTour, setRunTour] = useState(false);
 

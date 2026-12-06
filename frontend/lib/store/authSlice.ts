@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { clearAuthCookies, setAuthCookies } from "@/lib/auth/cookies";
 
-type User = {
+export type User = {
   _id: string;
   email: string;
   firstName?: string;

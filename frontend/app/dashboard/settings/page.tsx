@@ -17,12 +17,26 @@ import {
   Laptop,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api/client";
+import { api, API_BASE_URL } from "@/lib/api/client";
 import { useSelector, useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
 import { RootState } from "@/lib/store/store";
 import { updateProfile, logout } from "@/lib/store/authSlice";
 import toast from "react-hot-toast";
+import type { ApiError } from "@/lib/api/errors";
+
+type PasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+type DeviceSession = {
+  _id: string;
+  userAgent?: string;
+  ipAddress?: string;
+  token?: string;
+  lastAccess: string;
+};
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("security");
@@ -57,13 +71,13 @@ export default function SettingsPage() {
     queryKey: ["sessions"],
     queryFn: async () => {
       const res = await api.get("/users/sessions");
-      return res.data?.sessions || [];
+      return (res.data?.sessions ?? []) as DeviceSession[];
     },
   });
 
   // Mutations
   const updatePasswordMutation = useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: PasswordPayload) => {
       return await api.put("/users/password", payload);
     },
     onSuccess: (res) => {
@@ -76,7 +90,7 @@ export default function SettingsPage() {
       }));
       queryClient.invalidateQueries({ queryKey: ["user", "me"] });
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.message || "Failed to update password");
     },
   });
@@ -282,7 +296,7 @@ export default function SettingsPage() {
                       </div>
                       {!isGoogleLinked ? (
                         <a
-                          href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/auth/google`}
+                          href={`${API_BASE_URL}/auth/google`}
                           className="px-4 py-2 bg-white border border-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-50 transition-all shadow-sm flex items-center gap-2"
                         >
                           <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -329,7 +343,7 @@ export default function SettingsPage() {
                           No active sessions found.
                         </p>
                       ) : (
-                        sessionsQuery.data?.map((session: any) => (
+                        sessionsQuery.data?.map((session: DeviceSession) => (
                           <div
                             key={session._id}
                             className="flex items-center justify-between p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors"

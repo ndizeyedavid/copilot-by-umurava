@@ -1,6 +1,7 @@
 import { Search, MapPin, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function HeroSection() {
   const popularTags = ["UI Designer", "UX Researcher", "Android", "Admin"];
@@ -32,18 +33,18 @@ export default function HeroSection() {
 
           {/* CTA Buttons */}
           <div className="flex items-center gap-4">
-            <a
+            <Link
               href="/admin"
               className="bg-[#286ef0] hover:bg-[#2566de] text-white px-8 py-4 text-sm font-semibold"
             >
               Access Dashboard
-            </a>
-            <a
+            </Link>
+            <Link
               href="/admin/jobs"
               className="border border-gray-300 hover:border-[#286ef0] hover:text-[#286ef0] text-gray-700 px-8 py-4 text-sm font-semibold transition-all"
             >
               Manage Job Postings
-            </a>
+            </Link>
           </div>
 
           {/* Stats */}

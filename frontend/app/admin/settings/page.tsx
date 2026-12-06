@@ -18,6 +18,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
+import type { ApiError } from "@/lib/api/errors";
 
 type MeUser = {
   _id?: string;
@@ -88,7 +89,7 @@ export default function SettingsPage() {
       toast.success("Logged out");
       router.push("/dashboard/auth/login");
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Logout failed");
       if (typeof window !== "undefined") {
         // Clear all auth tokens from localStorage even on error
@@ -127,7 +128,7 @@ export default function SettingsPage() {
       setShowPassword(false);
       setShowNewPassword(false);
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Password update failed");
     },
   });
@@ -141,7 +142,7 @@ export default function SettingsPage() {
       toast.success("Google linked");
       await queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Google link failed");
     },
   });
@@ -164,7 +165,7 @@ export default function SettingsPage() {
       toast.success("Session ended");
       queryClient.invalidateQueries({ queryKey: ["admin-sessions"] });
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Failed to end session");
     },
   });

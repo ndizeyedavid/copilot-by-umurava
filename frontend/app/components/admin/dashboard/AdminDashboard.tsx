@@ -11,6 +11,7 @@ import AdminCandidateCompositionChart from "@/app/components/admin/charts/AdminC
 import AdminJobStatisticsChart from "@/app/components/admin/charts/AdminJobStatisticsChart";
 import { api } from "@/lib/api/client";
 import type { AdminJobRow } from "@/app/components/admin/jobs/AdminJobsTable";
+import type { ApiError } from "@/lib/api/errors";
 
 type BackendJob = {
   _id?: string;
@@ -30,6 +31,35 @@ type BackendApplication = {
   status?: string;
   createdAt?: string;
 };
+
+type BackendTalentExperience = {
+  startDate?: string;
+  endDate?: string;
+};
+
+type BackendTalent = {
+  _id?: string;
+  userId?: {
+    firstName?: string;
+    lastName?: string;
+    picture?: string;
+  };
+  experience?: BackendTalentExperience[];
+};
+
+function deriveYearsOfExperience(
+  experience: BackendTalentExperience[] | undefined,
+): number {
+  if (!Array.isArray(experience)) return 0;
+  let totalMonths = 0;
+  for (const e of experience) {
+    const start = e?.startDate ? new Date(e.startDate).getTime() : 0;
+    const end = e?.endDate ? new Date(e.endDate).getTime() : Date.now();
+    if (!start) continue;
+    totalMonths += Math.max(0, (end - start) / (1000 * 60 * 60 * 24 * 30));
+  }
+  return totalMonths / 12;
+}
 
 function formatDate(value: string | Date | undefined) {
   if (!value) return "Umurava";
@@ -87,7 +117,7 @@ export default function AdminDashboard() {
     queryKey: ["admin", "talents"],
     queryFn: async () => {
       const res = await api.get("/talents");
-      return (res.data?.talents ?? []) as any[];
+      return (res.data?.talents ?? []) as BackendTalent[];
     },
     staleTime: 60_000,
   });
@@ -105,18 +135,15 @@ export default function AdminDashboard() {
   const talents = talentsQuery.data ?? [];
   const applications = applicationsQuery.data ?? [];
 
-  const now = Date.now();
-
   const kpis = useMemo(() => {
     const totalJobs = jobs.length;
     const openJobs = jobs.filter(
-      // @ts-ignore
-      (j) => new Date(j.deadline).getTime() > now,
+      (j) => mapStatus(j.status, j.deadline) !== "Closed",
     ).length;
     const closedJobs = Math.max(0, totalJobs - openJobs);
     const candidates = talents.length;
     return { totalJobs, openJobs, closedJobs, candidates };
-  }, [jobs, talents, now]);
+  }, [jobs, talents]);
 
   const jobRows = useMemo((): AdminJobRow[] => {
     const counts = new Map<string, number>();
@@ -151,7 +178,7 @@ export default function AdminDashboard() {
         };
       })
       .filter((v): v is AdminJobRow => Boolean(v));
-  }, [applications, jobs, now]);
+  }, [applications, jobs]);
 
   const updateJobStatusMutation = useMutation({
     mutationFn: async ({
@@ -168,7 +195,7 @@ export default function AdminDashboard() {
       await queryClient.invalidateQueries({ queryKey: ["admin", "jobs"] });
       toast.success("Job updated");
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Failed to update job");
     },
   });
@@ -182,67 +209,24 @@ export default function AdminDashboard() {
       await queryClient.invalidateQueries({ queryKey: ["admin", "jobs"] });
       toast.success("Job deleted");
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Failed to delete job");
     },
   });
 
   const recentJobCards = useMemo(() => jobRows.slice(0, 6), [jobRows]);
 
-  const recentApplicationsRows = useMemo(() => {
-    const jobsById = new Map<string, any>(jobs.map((j) => [String(j._id), j]));
-    const talentsById = new Map<string, any>(
-      talents.map((t) => [String(t._id), t]),
-    );
-
-    return applications
-      .slice()
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt || 0).getTime() -
-          new Date(a.createdAt || 0).getTime(),
-      )
-      .slice(0, 5)
-      .map((app) => {
-        const talent = talentsById.get(String(app.talentId));
-        const user = talent?.userId;
-        const job = jobsById.get(String(app.jobId));
-
-        const name =
-          `${user?.firstName || ""} ${user?.lastName || ""}`.trim() ||
-          "Unknown";
-        const jobTitle = job?.title || "Unknown";
-        const statusMap: Record<string, any> = {
-          shortlisted: "Shortlisted",
-          reviewing: "Under Review",
-          rejected: "Rejected",
-          pending: "Under Review",
-          hired: "Shortlisted",
-        };
-
-        return {
-          id: String(app._id),
-          applicantName: name,
-          jobTitle,
-          department: "Umurava",
-          experience: "Umurava",
-          status: statusMap[String(app.status)] || "Under Review",
-          avatar: user?.picture || "/images/companies/dummy.png",
-        };
-      });
-  }, [applications, jobs, talents]);
-
   const jobStats = useMemo(() => {
     const applicationsBuckets = new Map<string, number>();
     for (const app of applications) {
-      const d = new Date(app.createdAt || app.createdAt || Date.now());
+      const d = new Date(app.createdAt || 0);
       const label = d.toLocaleString("en-US", { month: "short" });
       applicationsBuckets.set(label, (applicationsBuckets.get(label) || 0) + 1);
     }
 
     const postedBuckets = new Map<string, number>();
     for (const j of jobs) {
-      const d = new Date(j.createdAt || Date.now());
+      const d = new Date(j.createdAt || 0);
       const label = d.toLocaleString("en-US", { month: "short" });
       postedBuckets.set(label, (postedBuckets.get(label) || 0) + 1);
     }
@@ -270,24 +254,12 @@ export default function AdminDashboard() {
   }, [applications, jobs]);
 
   const composition = useMemo(() => {
-    const yearsForTalent = (t: any) => {
-      const ex = Array.isArray(t.experience) ? t.experience : [];
-      let totalMonths = 0;
-      for (const e of ex) {
-        const start = e?.startDate ? new Date(e.startDate).getTime() : 0;
-        const end = e?.endDate ? new Date(e.endDate).getTime() : Date.now();
-        if (!start) continue;
-        totalMonths += Math.max(0, (end - start) / (1000 * 60 * 60 * 24 * 30));
-      }
-      return totalMonths / 12;
-    };
-
     let junior = 0;
     let mid = 0;
     let senior = 0;
 
     for (const t of talents) {
-      const years = yearsForTalent(t);
+      const years = deriveYearsOfExperience(t.experience);
       if (years < 2) junior++;
       else if (years < 5) mid++;
       else senior++;

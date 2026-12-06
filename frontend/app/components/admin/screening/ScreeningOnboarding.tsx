@@ -27,7 +27,7 @@ export default function ScreeningOnboarding({
             AI-Powered Screening Tour 🤖
           </h2>
           <p className="text-gray-600">
-            Let's walk through the AI screening process. Our system will help you
+            Let&apos;s walk through the AI screening process. Our system will help you
             identify the best candidates for your job posting.
           </p>
         </div>
@@ -171,7 +171,7 @@ export default function ScreeningOnboarding({
     },
   ];
 
-  const handleJoyrideCallback = (data: any) => {
+  const handleJoyrideCallback = (data: { status?: string }) => {
     const { status } = data;
 
     if (status === STATUS.FINISHED || status === STATUS.SKIPPED) {

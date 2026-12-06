@@ -27,7 +27,7 @@ export default function JobOnboarding({
             Create Job Posting
           </h2>
           <p className="text-gray-600">
-            Let's walk through creating a job posting. We'll guide you through
+            Let&apos;s walk through creating a job posting. We&apos;ll guide you through
             each section to ensure your job attracts the right candidates.
           </p>
         </div>
@@ -136,7 +136,7 @@ export default function JobOnboarding({
       content: (
         <div className="text-center">
           <h2 className="text-xl font-bold text-gray-900 mb-2">
-            You're All Set! 🚀
+            You&apos;re All Set! 🚀
           </h2>
           <p className="text-gray-600">
             Your job posting is ready. Fill in the details and publish to start
@@ -148,7 +148,7 @@ export default function JobOnboarding({
     },
   ];
 
-  const handleJoyrideCallback = (data: any) => {
+  const handleJoyrideCallback = (data: { status?: string }) => {
     const { status } = data;
 
     if (status === STATUS.FINISHED || status === STATUS.SKIPPED) {

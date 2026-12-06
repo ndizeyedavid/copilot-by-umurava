@@ -7,6 +7,16 @@ import toast from "react-hot-toast";
 import { Camera } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
+export type UserDetailsFormValues = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  headline: string;
+  location: string;
+  socialLinks: string[];
+  picture: string;
+};
+
 interface UserDetailsFormProps {
   initialData: {
     firstName: string;
@@ -17,7 +27,7 @@ interface UserDetailsFormProps {
     socialLinks: string[];
     picture?: string | null;
   };
-  onSubmit: (data: any) => void;
+  onSubmit: (data: UserDetailsFormValues) => void;
 }
 
 export default function UserDetailsForm({

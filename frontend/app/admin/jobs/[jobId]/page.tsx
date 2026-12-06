@@ -16,6 +16,7 @@ import {
 import { api } from "@/lib/api/client";
 import SafeHtml from "@/app/components/SafeHtml";
 import { BsCash } from "react-icons/bs";
+import { getApiErrorMessage } from "@/lib/api/errors";
 
 type JobDetails = {
   id: string;
@@ -147,8 +148,8 @@ export default function AdminJobDetailsPage() {
 
   const isLoading = jobQuery.isLoading || applicationsQuery.isLoading;
   const errorMessage =
-    (jobQuery.error as any)?.message ||
-    (applicationsQuery.error as any)?.message ||
+    getApiErrorMessage(jobQuery.error) ||
+    getApiErrorMessage(applicationsQuery.error) ||
     null;
 
   return (

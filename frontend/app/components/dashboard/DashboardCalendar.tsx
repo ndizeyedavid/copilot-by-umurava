@@ -5,6 +5,11 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+type CalendarValuePiece = string | Date | null;
+type CalendarValue =
+  | CalendarValuePiece
+  | [CalendarValuePiece, CalendarValuePiece];
+
 interface DashboardCalendarProps {
   deadlines?: {
     name: string;
@@ -17,7 +22,7 @@ interface DashboardCalendarProps {
 export default function DashboardCalendar({
   deadlines = [],
 }: DashboardCalendarProps) {
-  const [value, onChange] = useState<any>(new Date());
+  const [value, onChange] = useState<CalendarValue>(new Date());
 
   const tileContent = ({ date, view }: { date: Date; view: string }) => {
     if (view !== "month") return null;

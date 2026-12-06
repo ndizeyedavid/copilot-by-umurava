@@ -6,6 +6,7 @@ import pdfParse = require("pdf-parse");
 import { GoogleGenAI } from "@google/genai";
 import ENV from "./config/env";
 import axios from "axios";
+import type { Types } from "mongoose";
 
 const f = createUploadthing();
 const genAI = new GoogleGenAI({ apiKey: ENV.gemini_api_key as string });
@@ -207,7 +208,7 @@ export const uploadRouter = {
         await talent.save();
 
         await User.findByIdAndUpdate(metadata.userId, {
-          talentProfileId: talent._id,
+          talentProfileId: (talent as unknown as { _id: Types.ObjectId })._id,
         });
       } catch (error) {
         console.error("Failed to process uploaded CV:", error);

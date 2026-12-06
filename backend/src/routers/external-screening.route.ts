@@ -1,9 +1,15 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import externalScreeningController, {
   upload,
 } from "../controllers/external-screening.controller";
+import { authenticateToken, requireRole } from "../middleware/auth.middleware";
 
 const router = Router();
+
+router.use(
+  authenticateToken as RequestHandler,
+  requireRole(["admin"]) as RequestHandler,
+);
 
 // Upload CSV/Excel and start screening
 router.post(

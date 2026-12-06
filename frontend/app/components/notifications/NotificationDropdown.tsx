@@ -32,16 +32,15 @@ export default function NotificationDropdown({
 }: NotificationDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-
-  // Load notifications from localStorage
-  useEffect(() => {
-    const stored = localStorage.getItem("notifications");
-    if (stored) {
-      const parsed = JSON.parse(stored) as Notification[];
-      setNotifications(parsed);
+  const [notifications, setNotifications] = useState<Notification[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const stored = localStorage.getItem("notifications");
+      return stored ? (JSON.parse(stored) as Notification[]) : [];
+    } catch {
+      return [];
     }
-  }, []);
+  });
 
   // Sync notifications to localStorage when they change
   useEffect(() => {
@@ -194,7 +193,7 @@ export default function NotificationDropdown({
                   No notifications yet
                 </p>
                 <p className="text-xs text-gray-400 mt-1">
-                  We'll notify you when something happens
+                  We&apos;ll notify you when something happens
                 </p>
               </div>
             )}

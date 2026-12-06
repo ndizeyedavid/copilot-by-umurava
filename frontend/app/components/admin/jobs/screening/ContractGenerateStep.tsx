@@ -382,7 +382,7 @@ export default function ContractGenerateStep({
           ) : (
             <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-center">
               <p className="text-sm text-[#7C8493]">
-                Click "Show Preview" to see the generated contract
+                Click &quot;Show Preview&quot; to see the generated contract
               </p>
             </div>
           )}

@@ -34,6 +34,10 @@ export interface Job {
   status?: "Open" | "Closed" | "Applied";
 }
 
+type ApplicationRef = {
+  jobId?: string | { _id?: string };
+};
+
 interface JobCardProps {
   job: Job;
   onClick: (id: string) => void;
@@ -68,9 +72,11 @@ export default function JobCard({ job, onClick }: JobCardProps) {
 
   const hasUserApplied = useMemo(() => {
     if (!applicationsQuery.data) return false;
-    return applicationsQuery.data.some(
-      (app: any) => (app.jobId?._id || app.jobId) === job.id,
-    );
+    return applicationsQuery.data.some((app: ApplicationRef) => {
+      const jobId =
+        typeof app.jobId === "string" ? app.jobId : app.jobId?._id;
+      return jobId === job.id;
+    });
   }, [applicationsQuery.data, job.id]);
 
   const isLoading = applicationsQuery.isLoading || talentQuery.isLoading;

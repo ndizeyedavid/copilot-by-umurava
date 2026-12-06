@@ -10,6 +10,7 @@ import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import RichTextEditor from "@/app/components/admin/form/RichTextEditor";
 import JobOnboarding from "./JobOnboarding";
 import { api } from "@/lib/api/client";
+import type { ApiError } from "@/lib/api/errors";
 
 type FormValues = {
   title: string;
@@ -28,6 +29,23 @@ type FormValues = {
     currency: "USD" | "RWF";
   };
   benefits: { value: string }[];
+};
+
+type JobPayload = {
+  title: string;
+  description: string;
+  requirements: string[];
+  weights: { skills: number; experience: number; education: number };
+  deadline: string;
+  jobType: "full-time" | "part-time";
+  locationType: "on-site" | "hybrid" | "remote";
+  status: "open" | "draft";
+  salary: { amount: number; currency: "USD" | "RWF" };
+  benefits: string[];
+};
+
+type CreateJobResponse = {
+  job?: { _id?: string; id?: string };
 };
 
 export default function AdminJobCreateForm() {
@@ -77,9 +95,9 @@ export default function AdminJobCreateForm() {
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
   const createJobMutation = useMutation<
-    any,
-    unknown,
-    { payload: any; redirect?: boolean }
+    CreateJobResponse,
+    ApiError,
+    { payload: JobPayload; redirect?: boolean }
   >({
     mutationFn: async ({ payload }) => {
       const res = await api.post("/jobs", payload);
@@ -95,7 +113,7 @@ export default function AdminJobCreateForm() {
         router.push("/admin/jobs");
       }
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err?.response?.data?.message ?? "Failed to create job");
     },
   });

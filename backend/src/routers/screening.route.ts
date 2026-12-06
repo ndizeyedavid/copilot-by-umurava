@@ -1,7 +1,13 @@
-import express, { type Router } from "express";
+import express, { type RequestHandler, type Router } from "express";
 import { screeningController } from "../controllers/screening.controller";
+import { authenticateToken, requireRole } from "../middleware/auth.middleware";
 
 const screeningRouter: Router = express.Router();
+
+screeningRouter.use(
+  authenticateToken as RequestHandler,
+  requireRole(["admin"]) as RequestHandler,
+);
 
 screeningRouter.get("/", screeningController.getAll);
 screeningRouter.get("/job/:jobId", screeningController.getByJobId);
